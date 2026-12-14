@@ -3,16 +3,14 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Snoopy: software engineering student at 1337 (42 Network). C/C++, Linux, Docker, Java Spring Boot, React and TypeScript.">
+        <meta property="og:title" content="Snoopy · Software Engineer">
+        <meta property="og:description" content="Systems programming, DevOps and real-time web apps. Projects you can play with.">
+        <meta property="og:image" content="https://snoopyzak.github.io/assets/img/projects/buzzline.webp">
 
         <link rel="stylesheet" href="assets/css/styles.css">
-
-        <!-- =====BOX ICONS===== 
-        <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-        <script src="https://kit.fontawesome.com/yourcode.js" crossorigin="anonymous"></script>
-        -->
         <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-        <title>Kurisu Makise Portfolio</title>
+        <title>Snoopy · Software Engineer</title>
     </head>
     <body>
         <!--===== HEADER =====-->
@@ -26,7 +24,8 @@
                     <ul class="nav__list">
                         <li class="nav__item"><a href="#home" class="nav__link active">Home</a></li>
                         <li class="nav__item"><a href="#about" class="nav__link">About</a></li>
-                        <li class="nav__item"><a href="#skills" class="nav__link">Skills</a></li>
+                        <li class="nav__item"><a href="#projects" class="nav__link">Projects</a></li>
+                        <li class="nav__item"><a href="#skills" class="nav__link">Stack</a></li>
                         <li class="nav__item"><a href="#contact" class="nav__link">Contact</a></li>
                     </ul>
                 </div>
@@ -41,15 +40,22 @@
             <!--===== HOME =====-->
             <section class="home bd-grid" id="home">
                 <div class="home__data">
-                    <h1 class="home__title">Hi,<br>I'm <span class="home__title-color">Snoopy</span> <br> <span class="multiText">Coder</span></h1>
-
-                    <a href="assets/docs/Snoopy Resume.pdf" target="_blank" class="button" download>Download Resume</a>
+                    <h1 class="home__title">Hi,<br>I'm <span class="home__title-color">Snoopy</span> <br> <span class="multiText">developer</span></h1>
+                    <p class="home__subtitle">
+                        Software engineering student at 1337, part of the 42 Network. I build software from the
+                        metal up: C and C++ on Linux, Docker and Nginx, all the way to real-time web apps
+                        people can actually play with.
+                    </p>
+                    <div class="home__buttons">
+                        <a href="#projects" class="button">See my projects</a>
+                        <a href="assets/docs/Snoopy Resume.pdf" target="_blank" class="button button--ghost" download>Download resume</a>
+                    </div>
                 </div>
 
                 <div class="home__social">
-                    <a href="https://steamcommunity.com/id/zakakr" class="home__social-icon"><i class='bx bxl-steam' ></i></a>
-                    <a href="https://github.com/snoopyzak" class="home__social-icon"><i class='bx bxl-github' ></i></a>
-                    <a href="https://www.linkedin.com" class="home__social-icon"><i class='bx bxl-linkedin'></i></a>
+                    <a href="https://github.com/snoopyzak" class="home__social-icon" aria-label="GitHub"><i class='bx bxl-github' ></i></a>
+                    <a href="https://www.linkedin.com/" class="home__social-icon" aria-label="LinkedIn"><i class='bx bxl-linkedin'></i></a>
+                    <a href="https://x.com/snoopyzak" class="home__social-icon" aria-label="X"><i class='bx bxl-twitter' ></i></a>
                 </div>
 
                 <div class="home__img">
@@ -71,95 +77,176 @@
 
                 <div class="about__container bd-grid">
                     <div class="about__img">
-                        <img src="assets/img/about_.png" alt="">
+                        <img src="assets/img/about_.png" alt="Illustration of a girl reading a programming book in a tent">
                     </div>
-                    
+
                     <div>
                         <h2 class="about__subtitle">I'm Snoopy</h2>
-                        <p class="about__text"> 
-                            A solid, talented and self-coordinated
-                            Infiltration Analyzer and Game Dev Lover. Have a Solid
-                            Scripting Knowledge. Great Comprehension of
-                            needed skillsets for game developpement. For Now,
-                            I Do Attend Faculty of Applied Sciences at Ait Melloul.
-                        </p>    
-                    </div>                                   
+                        <p class="about__text">
+                            I'm a software engineering student at <b>1337</b>, part of the <b>42 Network</b>, in Morocco.
+                            At 42 there are no lectures: everything is project-based and peer-reviewed. Every project
+                            is built from scratch against a strict coding standard, then defended in front of other students.
+                        </p>
+                        <p class="about__text">
+                            I like working close to the machine: memory, processes, threads, sockets, and the tools that
+                            build and run software. I also enjoy the other end, turning that into polished, real-time apps
+                            that anyone can open and use.
+                        </p>
+                        <div class="about__facts">
+                            <span class="about__fact"><b>Focus</b> · systems programming in C / C++</span>
+                            <span class="about__fact"><b>Also</b> · DevOps: Docker, Nginx, monitoring, CI</span>
+                            <span class="about__fact"><b>And</b> · full-stack: Spring Boot, React, TypeScript</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <!--===== SKILLS =====-->
+            <!--===== PROJECTS =====-->
+            <section class="projects section" id="projects">
+                <h2 class="section-title">Projects</h2>
+                <p class="section-lead">Things you can actually try. Every one is open source, tested and running in CI.</p>
+
+                <div class="projects__grid bd-grid">
+                    <article class="project">
+                        <a class="project__media" href="https://snoopyzak.github.io/grainfall/" target="_blank" rel="noopener">
+                            <img src="assets/img/projects/grainfall.webp" alt="Grainfall: sand, water and oil pouring, a forest burning, water cooling a volcano" loading="lazy">
+                        </a>
+                        <div class="project__body">
+                            <h3 class="project__title">Grainfall <span class="project__badge">Play it live</span></h3>
+                            <p class="project__text">
+                                A falling-sand physics sandbox that runs in your browser. Paint sand, water, fire, lava,
+                                plants, acid and gunpowder, then watch them flow, burn, melt and explode. Share whatever
+                                you build as a link. The simulation is written in C++20 and runs at about 1,000 ticks per
+                                second, with sanitizer-checked tests.
+                            </p>
+                            <div class="project__tags"><span>C++20</span><span>Emscripten</span><span>TypeScript</span><span>Vite</span><span>GitHub Pages</span></div>
+                            <div class="project__links">
+                                <a href="https://snoopyzak.github.io/grainfall/" target="_blank" rel="noopener"><i class='bx bx-play-circle'></i> Play</a>
+                                <a href="https://github.com/snoopyzak/grainfall" target="_blank" rel="noopener"><i class='bx bxl-github'></i> Code</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project">
+                        <a class="project__media" href="https://github.com/snoopyzak/buzzline" target="_blank" rel="noopener">
+                            <img src="assets/img/projects/buzzline.webp" alt="Buzzline lobby: a big PIN, a QR code and players joining" loading="lazy">
+                        </a>
+                        <div class="project__body">
+                            <h3 class="project__title">Buzzline</h3>
+                            <p class="project__text">
+                                Live quiz battles for any room. The host puts a quiz on the big screen and everyone joins from
+                                their phone with a PIN. Fast right answers score big, the leaderboard reshuffles every round,
+                                and the game ends on a podium with confetti. It runs on a server-timed WebSocket game engine
+                                that survives phones dropping off the Wi-Fi.
+                            </p>
+                            <div class="project__tags"><span>Java 25</span><span>Spring Boot</span><span>WebSockets</span><span>React</span><span>PostgreSQL</span><span>Nginx</span><span>Docker</span><span>Prometheus + Grafana</span></div>
+                            <div class="project__links">
+                                <a href="https://github.com/snoopyzak/buzzline" target="_blank" rel="noopener"><i class='bx bxl-github'></i> Code</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project">
+                        <a class="project__media" href="https://github.com/snoopyzak/flowboard" target="_blank" rel="noopener">
+                            <img src="assets/img/projects/flowboard.webp" alt="Flowboard: a themed board with cards, covers and live cursors" loading="lazy">
+                        </a>
+                        <div class="project__body">
+                            <h3 class="project__title">Flowboard</h3>
+                            <p class="project__text">
+                                Real-time boards you share with a friend through a link or QR code. You see each other's cursors,
+                                drag cards together, react with emojis and get confetti when work is done. It scales across server
+                                replicas through PostgreSQL LISTEN/NOTIFY.
+                            </p>
+                            <div class="project__tags"><span>TypeScript</span><span>React 19</span><span>Fastify</span><span>WebSockets</span><span>PostgreSQL</span><span>Docker</span></div>
+                            <div class="project__links">
+                                <a href="https://github.com/snoopyzak/flowboard" target="_blank" rel="noopener"><i class='bx bxl-github'></i> Code</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <h3 class="more__title">More from 1337</h3>
+                <div class="more__grid bd-grid">
+                    <a class="more__item" href="https://github.com/snoopyzak/ft_transcendence" target="_blank" rel="noopener">
+                        <h4><i class='bx bx-git-repo-forked'></i> ft_transcendence</h4>
+                        <p>A property rental platform built by a team of 5: Spring Boot microservices, React, PostgreSQL, Nginx, Prometheus/Grafana and ELK. I was the Product Owner and owned the database schemas and monitoring.</p>
+                    </a>
+                    <a class="more__item" href="https://github.com/snoopyzak/webserv" target="_blank" rel="noopener">
+                        <h4><i class='bx bx-server'></i> webserv</h4>
+                        <p>An HTTP/1.1 server in C++98: a non-blocking epoll loop, CGI, chunked and multipart uploads, Nginx-style config.</p>
+                    </a>
+                    <a class="more__item" href="https://github.com/snoopyzak/emberdb" target="_blank" rel="noopener">
+                        <h4><i class='bx bx-chip'></i> EmberDB</h4>
+                        <p>A Redis-compatible database in C++20: epoll, RESP, persistence with crash repair. Works with redis-cli.</p>
+                    </a>
+                    <a class="more__item" href="https://github.com/snoopyzak/minishell" target="_blank" rel="noopener">
+                        <h4><i class='bx bx-terminal'></i> minishell</h4>
+                        <p>A bash-like shell: parser, pipes, redirections, heredocs, variable expansion and signals.</p>
+                    </a>
+                    <a class="more__item" href="https://github.com/snoopyzak/philosophers" target="_blank" rel="noopener">
+                        <h4><i class='bx bx-git-repo-forked'></i> philosophers</h4>
+                        <p>The dining philosophers problem with POSIX threads and mutexes, with no races under ThreadSanitizer.</p>
+                    </a>
+                    <a class="more__item" href="https://github.com/snoopyzak/cpp-modules" target="_blank" rel="noopener">
+                        <h4><i class='bx bxl-c-plus-plus'></i> cpp-modules</h4>
+                        <p>The ten C++98 modules: OOP, polymorphism, templates, the STL and Ford–Johnson sort.</p>
+                    </a>
+                </div>
+            </section>
+
+            <!--===== STACK =====-->
             <section class="skills section" id="skills">
-                <h2 class="section-title">Skills</h2>
+                <h2 class="section-title">Stack</h2>
 
-                <div class="skills__container bd-grid">          
+                <div class="skills__container stack__container bd-grid">
                     <div>
-                        <h2 class="skills__subtitle">Profesional Skills</h2>
-                        <div class="skills__data">
-                            <div class="skills__names">
-                                <i class='bx bxl-python skills__icon'></i>
-                                <span class="skills__name">Python</span>
-                            </div>
-                            <div class="skills__bar skills__cpp">
-
-                            </div>
-                            <div>
-                                <span class="skills__percentage">70%</span>
+                        <div class="stack__group">
+                            <h3>Systems</h3>
+                            <div class="stack__items">
+                                <span class="stack__item"><span class="stack__letter">C</span> C</span>
+                                <span class="stack__item"><i class='bx bxl-c-plus-plus'></i> C++</span>
+                                <span class="stack__item"><i class='bx bx-terminal'></i> Bash / Shell</span>
+                                <span class="stack__item"><i class='bx bxl-tux'></i> Linux / UNIX</span>
                             </div>
                         </div>
-                        <div class="skills__data">
-                            <div class="skills__names">
-                                <i class='bx bxl-c-plus-plus skills__icon'></i>
-                                <span class="skills__name">C++</span>
-                            </div>
-                            <div class="skills__bar skills__cpp" >
-
-                            </div>
-                            <div>
-                                <span class="skills__percentage">70%</span>
-                            </div>
-                        </div>
-                        <div class="skills__data">
-                            <div class="skills__names">
-                                <i class='bx bxl-instagram skills__icon'></i>
-                                <span class="skills__name">Marketing</span>
-                            </div>
-                            <div class="skills__bar skills__python">
-
-                            </div>
-                            <div>
-                                <span class="skills__percentage">90%</span>
+                        <div class="stack__group">
+                            <h3>Backend &amp; web</h3>
+                            <div class="stack__items">
+                                <span class="stack__item"><i class='bx bxl-java'></i> Java</span>
+                                <span class="stack__item"><i class='bx bxl-spring-boot'></i> Spring Boot</span>
+                                <span class="stack__item"><i class='bx bxl-typescript'></i> TypeScript</span>
+                                <span class="stack__item"><i class='bx bxl-react'></i> React</span>
+                                <span class="stack__item"><i class='bx bxl-nodejs'></i> Node.js</span>
+                                <span class="stack__item"><i class='bx bxl-tailwind-css'></i> Tailwind</span>
                             </div>
                         </div>
-                        <div class="skills__data">
-                            <div class="skills__names">
-                                <i class='bx bx-terminal skills__icon'></i>
-                                <span class="skills__name">Bash</span>
-                            </div>
-                            <div class="skills__bar skills__bash">
-
-                            </div>
-                            <div>
-                                <span class="skills__percentage">30%</span>
+                        <div class="stack__group">
+                            <h3>Data &amp; DevOps</h3>
+                            <div class="stack__items">
+                                <span class="stack__item"><i class='bx bxl-postgresql'></i> PostgreSQL</span>
+                                <span class="stack__item"><i class='bx bxl-docker'></i> Docker</span>
+                                <span class="stack__item"><i class='bx bx-server'></i> Nginx</span>
+                                <span class="stack__item"><i class='bx bx-line-chart'></i> Prometheus &amp; Grafana</span>
+                                <span class="stack__item"><i class='bx bxl-git'></i> Git &amp; CI</span>
                             </div>
                         </div>
                     </div>
-                    <div>              
-                        <img src="assets/img/typing.gif" alt="" class="skills__img">
+                    <div>
+                        <img src="assets/img/typing.gif" alt="Anime character typing fast on a laptop" class="skills__img">
                     </div>
                 </div>
             </section>
 
             <!--===== CONTACT =====-->
             <section class="contact section" id="contact">
-                <h2 class="section-title">Let's Get in touch</h2>
-
-                <div class="contact__container bd-grid">
-                    <form action="" class="contact__form">
-                        <input type="text" placeholder="Name" class="contact__input">
-                        <input type="mail" placeholder="Email" class="contact__input">
-                        <textarea name="" id="" cols="0" rows="10" class="contact__input"></textarea>
-                        <input type="button" value="Send" class="contact__button button">
-                    </form>
+                <h2 class="section-title">Let's get in touch</h2>
+                <p class="contact__text">
+                    I'm looking for an internship. If you're building something interesting, I'd love to hear about it.
+                </p>
+                <div class="contact__links">
+                    <a class="contact__link" href="https://www.linkedin.com/" target="_blank" rel="noopener"><i class='bx bxl-linkedin'></i> LinkedIn</a>
+                    <a class="contact__link" href="https://github.com/snoopyzak" target="_blank" rel="noopener"><i class='bx bxl-github'></i> GitHub</a>
+                    <a class="contact__link" href="https://x.com/snoopyzak" target="_blank" rel="noopener"><i class='bx bxl-twitter'></i> X</a>
                 </div>
             </section>
         </main>
@@ -168,28 +255,27 @@
         <footer class="footer">
             <p class="footer__title">Snoopy</p>
             <div class="footer__social">
-                <a href="https://discord.gg/QKM3DccBJp" class="footer__icon"><i class='bx bxl-discord' ></i></a>
-                <a href="https://www.instagram.com/" class="footer__icon"><i class='bx bxl-instagram' ></i></a>
-                <a href="https://twitter.com" class="footer__icon"><i class='bx bxl-twitter' ></i></a>
+                <a href="https://github.com/snoopyzak" class="footer__icon" aria-label="GitHub"><i class='bx bxl-github' ></i></a>
+                <a href="https://www.linkedin.com/" class="footer__icon" aria-label="LinkedIn"><i class='bx bxl-linkedin' ></i></a>
+                <a href="https://x.com/snoopyzak" class="footer__icon" aria-label="X"><i class='bx bxl-twitter' ></i></a>
             </div>
-            <p class="footer__copy">&#169; MGL Community. All rights Not reserved</p>
+            <p class="footer__copy">&#169; 2026 Snoopy</p>
         </footer>
-
 
         <!--===== SCROLL REVEAL =====-->
         <script src="https://unpkg.com/scrollreveal"></script>
 
         <!--===== MAIN JS =====-->
         <script src="assets/src/main.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+        <script>
+            new Typed(".multiText", {
+                strings: ["C/C++ developer", "full-stack builder", "DevOps tinkerer", "1337 student"],
+                loop: true,
+                typeSpeed: 80,
+                backSpeed: 50,
+                backDelay: 1500
+            })
+        </script>
     </body>
-    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
-    <script>
-        var typingEffect = new Typed(".multiText", {
-            strings : [ "coder", "analyst", "player", "designer" ],
-            loop : true,
-            typeSpeed : 100,
-            backSpeed : 80,
-            backDelay : 1500
-        })
-    </script>
 </html>

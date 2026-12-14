@@ -1,3 +1,5 @@
-# Portfolio Responsive Complete
+# snoopyzak.github.io
 
-A Clean & Nice Responsive Portfolio
+My portfolio site: **https://snoopyzak.github.io**
+
+Plain HTML, CSS (compiled from `assets/scss`) and a little JavaScript, served by GitHub Pages.
