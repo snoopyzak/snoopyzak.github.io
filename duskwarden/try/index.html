@@ -21,6 +21,9 @@ aside button.go{background:#6cf2cb;color:#06211a}aside small{display:block;font-
 #phone::after{content:"";position:absolute;right:-5px;top:24%;width:4px;height:70px;border-radius:0 3px 3px 0;background:#45626c}
 #scr{height:100%;border-radius:36px;overflow:hidden;background:#0b1319;display:flex;flex-direction:column;position:relative}
 #stat{height:36px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:14px;font-weight:600}
+#stat{width:100%;position:relative;z-index:4}#fbar{color:#6cf2cb;margin-left:8px}
+#shade{position:absolute;inset:36px 0 auto;background:#0f1b22f5;padding:12px 12px 18px;z-index:3;border-radius:0 0 24px 24px;box-shadow:0 14px 30px #000a}#shade small{color:#93aaaf;padding-left:6px}#shade p{margin:10px 6px 0;color:#93aaaf;font-size:15px}
+#fnote{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1c303b;border-radius:18px;padding:12px 16px;margin-top:8px}#fnote b{display:block}#fnote span{font-size:14px;color:#a9bdc1}#fnote strong{font:600 26px Chakra;color:#6cf2cb;font-variant-numeric:tabular-nums}
 #stat::before{content:"";position:absolute;left:50%;margin-left:-7px;top:11px;width:14px;height:14px;border-radius:7px;background:#000}
 iframe{flex:1;border:0;width:100%;background:#0b1319}
 #sys{height:44px;flex:none;display:flex;justify-content:space-evenly;background:#0f1b22}#sys button{width:64px;height:44px;display:grid;place-items:center}
@@ -37,30 +40,45 @@ svg{width:20px;height:20px;fill:none;stroke:#93aaaf;stroke-width:2;stroke-linejo
 <body>
 <div id="wrap">
 <div id="phone"><div id="scr">
-<div id="stat"><span id="time"></span><span>100%</span></div>
+<button id="stat" aria-label="Open the notification panel"><span><span id="time"></span> <span id="fbar"></span></span><span>100%</span></button>
 <iframe id="app" src="app/index.html" title="Duskwarden app" allow="clipboard-write"></iframe>
 <div id="home" hidden><button id="open" aria-label="Open Duskwarden"><svg viewBox="0 0 108 108"><path fill="#1d4350" d="M0 0h108v108H0z"/><circle cx="54" cy="50" r="29" fill="#dcebe0"/><path fill="#0b1319" d="M54 30c-16 0-17 16-16 25-9 7-13 24-15 53h62c-2-29-6-46-15-53 1-9 0-25-16-25z"/><path fill="#6cf2cb" d="M45 50q5-3 7 2-4 2-7-2zM63 50q-5-3-7 2 4 2 7-2z"/><path fill="#e2693f" d="M38 60q16 14 32 0l2 9q-18 14-36 0z"/></svg></button>Duskwarden</div>
+<div id="shade" hidden><small>Notifications</small><div id="fnote" hidden><div><b id="fname">Focus timer</b><span id="fends"></span></div><strong id="fleft"></strong></div><p id="fnone">Nothing here. Start a focus timer to see it count down.</p></div>
 <div id="note" role="alert" hidden><span id="nkind">Duskwarden</span><b id="ntext"></b><button id="ndone">Done</button><button id="nsnooze">Snooze 10 min</button><button id="nclose">Dismiss</button></div>
 <div id="sys"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M17 4L6 12l11 8z"/></svg></button><button id="hm" aria-label="Home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button></div>
 </div></div>
+<<<<<<< duskwarden/try/index.html
 <aside><h1>Try Duskwarden</h1><p>This runs the same code as the Android app. Tap around, add tasks, finish them and watch the level bar move.</p>
 <button class="go" id="ring">Show a reminder now</button><button id="upd">Preview an app update</button><button id="blank">Start empty, like a new install</button><button id="sample">Load the sample day</button>
 <small>The tasks shown are samples. What you change stays in this browser and does not move to your phone. Reminders ring here only while this page is open; the installed app rings when closed.</small><p style="margin-top:18px"><a href="../" style="color:#6cf2cb">About the app and download</a><br><a href="https://github.com/snoopyzak/duskwarden" target="_blank" rel="noopener" style="color:#f2d9a8">★ Star it on GitHub</a></p></aside>
+=======
+<aside><h1>Duskwarden simulator</h1><p>This runs the same code as the Android app. Tap around, add tasks, finish them and watch the level bar move.</p>
+<button class="go" id="ring">Show a reminder now</button><button id="fast">Run a 10-second focus timer</button><button id="upd">Preview an app update</button><button id="blank">Start empty, like a new install</button><button id="sample">Load the sample day</button>
+<small>The tasks shown are samples. What you change stays in this browser and does not move to your phone. Tap the top bar of the phone to open its notification panel. Alarms ring here only while this page is open; the installed app rings when closed.</small></aside>
+>>>>>>> /home/snoopy/Desktop/duskwarden/web/index.html
 </div>
 <script>{
 const $=i=>document.getElementById(i),f=$('app'),send=(dusk,d)=>f.contentWindow.postMessage({...d,dusk},'*');let cur=null;const queue=[];
 const clock=()=>{$('time').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};clock();setInterval(clock,5000);
-let ctx,loop;const tones=[[],[880,1318],[988,1319,1760,988,1319,1760],[1568,2093,1568,2093]];
-const play=p=>{try{ctx=ctx||new AudioContext();tones[p].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.12*p,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.4)})}catch{}};
+let ctx,loop;const tones=[[],[880,1318],[988,1319,1760,988,1319,1760],[1568,2093,1568,2093],[1200,1500,1800,2200,2600,3000,2600,3100]];
+const play=p=>{try{ctx=ctx||new AudioContext();ctx.resume();tones[p].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*(p===4?.1:.16);o.frequency.value=f;o.type=p===4?'square':'sine';g.gain.setValueAtTime(Math.min(.36,.12*p),t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.4)})}catch{}};
+let round;
+const quiet=()=>{clearInterval(loop);clearTimeout(round)};
+// Like the phone: 30 seconds of alarm, 30 of quiet, until it is dismissed.
+const focusAlarm=n=>{quiet();play(4);loop=setInterval(()=>play(4),900);$('ntext').textContent='Focus complete';round=setTimeout(()=>{quiet();$('ntext').textContent='Focus complete. Rings again in 30 seconds';round=setTimeout(()=>n<15&&focusAlarm(n+1),3e4)},3e4)};
 const sound=p=>{clearInterval(loop);play(p);if(p===3)loop=setInterval(()=>play(3),1000)};
-const ring=n=>{if(cur)return queue.push(n);cur=n;$('ntext').textContent=n.title;$('nkind').textContent='Duskwarden'+['','',' · Important',' · Urgent'][n.pri||1];$('note').className='p'+(n.pri||1);sound(n.pri||1);$('ndone').hidden=$('nsnooze').hidden=n.id==='focus'||n.id==='test';$('note').hidden=false};
-const shut=()=>{clearInterval(loop);$('note').hidden=true;cur=null;if(queue.length)ring(queue.shift())};
-const home=v=>{$('home').hidden=!v};
-addEventListener('message',e=>{if(e.source!==f.contentWindow)return;const m=e.data||{};if(m.dusk==='notify')ring(m);if(m.dusk==='home')home(true)});
+const ring=n=>{if(cur&&n.id==='focus'){queue.unshift(cur);cur=null}if(cur)return queue.push(n);cur=n;$('ntext').textContent=n.title;$('nkind').textContent='Duskwarden'+['','',' · Important',' · Urgent'][n.pri||1];$('note').className='p'+(n.pri||1);n.id==='focus'?focusAlarm(1):sound(n.pri||1);if(n.id==='focus')$('nkind').textContent='Duskwarden · Focus timer';$('shade').hidden=true;$('ndone').hidden=$('nsnooze').hidden=n.id==='focus'||n.id==='test';$('note').hidden=false};
+const shut=()=>{quiet();if(cur?.id==='focus')send('dismissed');$('note').hidden=true;cur=null;if(queue.length)ring(queue.shift())};
+const home=v=>{$('home').hidden=!v;$('shade').hidden=true};
+let foc={end:0,left:0};
+const count=()=>{const ms=foc.left||foc.end-Date.now(),on=ms>0,s=Math.ceil(ms/1000),t=on?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'';$('fnote').hidden=!on;$('fnone').hidden=on;$('fleft').textContent=$('fbar').textContent=t;if(on){$('fname').textContent=foc.left?'Focus paused':'Focus timer';$('fends').textContent=foc.left?'Open the app to continue':'Ends at '+new Date(foc.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};setInterval(count,250);
+$('stat').onclick=()=>{count();$('shade').hidden=!$('shade').hidden};$('fnote').onclick=()=>home(false);
+addEventListener('message',e=>{if(e.source!==f.contentWindow)return;const m=e.data||{};if(m.dusk==='notify')ring(m);if(m.dusk==='focus'){foc=m;count()}if(m.dusk==='hush'&&cur?.id==='focus')shut();if(m.dusk==='home')home(true)});
 $('ndone').onclick=()=>{send('done',cur);shut()};$('nsnooze').onclick=()=>{send('snooze',cur);shut()};$('nclose').onclick=shut;
 $('ring').onclick=()=>ring({id:'test',title:'This is how a reminder looks'});
 $('back').onclick=()=>$('home').hidden&&send('back');$('hm').onclick=()=>home(true);$('open').onclick=()=>home(false);
 const drop=()=>{queue.length=0;shut()};
+$('fast').onclick=()=>{drop();home(false);send('quick')};
 $('upd').onclick=()=>{home(false);send('update')};
 $('blank').onclick=()=>{drop();home(false);send('reset',{sample:false})};$('sample').onclick=()=>{drop();home(false);send('reset',{sample:true})};
 }</script>

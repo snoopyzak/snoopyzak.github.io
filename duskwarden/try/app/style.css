@@ -96,4 +96,7 @@ header.top{padding:24px 0 14px;display:flex;justify-content:space-between;align-
 button:active{opacity:.75}button:disabled{opacity:.5}.kb #nav,.kb #fab{display:none}
 .task .body .tag{color:var(--moon);font-weight:600}.p3 .body .tag{color:var(--ember)}
 .next{display:flex;width:100%;align-items:center;gap:12px;min-height:52px;padding:8px 14px;margin:10px 0 4px;border-radius:14px;background:var(--up);text-align:left}.next span{color:var(--dim);font-size:14px;flex:none}.next b{flex:1;font-weight:600;overflow-wrap:anywhere}.next .when{font:600 16px Chakra;color:var(--mint)}.next.p2{background:#33301f}.next.p3{background:#4a2417}.next.p2 .when,.next.p2 span{color:var(--moon)}.next.p3 .when,.next.p3 span{color:#ffb196}
+#timeup{position:fixed;inset:0;z-index:13;background:var(--bg);display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:28px;animation:flash 1s ease-in-out infinite}@keyframes flash{50%{background:#4a2417}}
+#timeup .orb{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:var(--ember);color:#2a0d02;animation:beat 1s ease-in-out infinite}#timeup .orb .ic{width:76px;height:76px}@keyframes beat{50%{transform:scale(1.1);box-shadow:0 0 0 22px #ff825933}}
+#timeup .btn{width:100%;min-height:68px;font-size:20px;margin-top:20px;background:var(--ember);color:#2a0d02}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
