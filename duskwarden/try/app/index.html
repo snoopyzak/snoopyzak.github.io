@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <main id="view"></main>
 <button id="fab" data-act="add" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="nav"></nav>
@@ -17,6 +18,7 @@
 <div id="timeup" role="alertdialog" aria-modal="true" aria-label="Focus complete" hidden></div>
 <input type="file" id="pick-image" accept="image/*" hidden>
 <input type="file" id="pick-backup" accept=".json,application/json,text/plain" hidden>
+<script src="look.js"></script>
 <script src="art.js"></script>
 <script src="logic.js"></script>
 <script src="app.js"></script>

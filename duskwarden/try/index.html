@@ -67,7 +67,7 @@ const home=v=>{$('home').hidden=!v;$('shade').hidden=true};
 let foc={end:0,left:0};
 const count=()=>{const ms=foc.left||foc.end-Date.now(),on=ms>0,s=Math.ceil(ms/1000),t=on?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'';$('fnote').hidden=!on;$('fnone').hidden=on;$('fleft').textContent=$('fbar').textContent=t;if(on){$('fname').textContent=foc.left?'Focus paused':'Focus timer';$('fends').textContent=foc.left?'Open the app to continue':'Ends at '+new Date(foc.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};setInterval(count,250);
 $('stat').onclick=()=>{count();$('shade').hidden=!$('shade').hidden};$('fnote').onclick=()=>home(false);
-addEventListener('message',e=>{if(e.source!==f.contentWindow)return;const m=e.data||{};if(m.dusk==='notify')ring(m);if(m.dusk==='focus'){foc=m;count()}if(m.dusk==='hush'&&cur?.id==='focus')shut();if(m.dusk==='home')home(true)});
+addEventListener('message',e=>{if(e.source!==f.contentWindow)return;const m=e.data||{};if(m.dusk==='look'){$('scr').style.cssText=`background:${m.bg};color:${m.ink}`;$('sys').style.background=m.nav}if(m.dusk==='notify')ring(m);if(m.dusk==='focus'){foc=m;count()}if(m.dusk==='hush'&&cur?.id==='focus')shut();if(m.dusk==='home')home(true)});
 $('ndone').onclick=()=>{send('done',cur);shut()};$('nsnooze').onclick=()=>{send('snooze',cur);shut()};$('nclose').onclick=shut;
 $('ring').onclick=()=>ring({id:'test',title:'This is how a reminder looks'});
 $('back').onclick=()=>$('home').hidden&&send('back');$('hm').onclick=()=>home(true);$('open').onclick=()=>home(false);

@@ -11,15 +11,16 @@ const P = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
-const fresh = () => ({ v: 1, name: '', xp: 0, tasks: [], lists: [], notes: [], log: {}, focusMin: 0, image: '', opt: { buzz: true, remind: true, late: true, update: true, morning: false }, morningAt: '08:00', ver: '', upAt: 0, upV: '', focus: null });
+const fresh = () => ({ v: 1, name: '', xp: 0, tasks: [], lists: [], notes: [], log: {}, focusMin: 0, image: '', opt: { buzz: true, remind: true, late: true, update: true, morning: false }, morningAt: '08:00', ver: '', upAt: 0, upV: '', focus: null, back: '', look: cleanLook() });
 const clean = o => {                            // accept only well-formed data (old saves, imported backups)
   const f = fresh(), arr = x => Array.isArray(x) ? x.filter(i => i && typeof i === 'object') : [];
   const str = x => typeof x === 'string' ? x : '', num = x => Number.isFinite(x) ? x : 0;
-  const isKey = x => /^\d{4}-\d\d-\d\d$/.test(x), id = x => /^[\w-]{1,40}$/.test(x) ? x : uid();
+  const isKey = x => /^\d{4}-\d\d-\d\d$/.test(x), id = x => /^[\w-]{1,40}$/.test(x) ? x : uid(), pic = x => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(x) ? x : '';
   if (!o || typeof o !== 'object') return f;
   return { ...f, name: str(o.name), xp: Math.max(0, num(o.xp)), focusMin: num(o.focusMin), opt: { ...f.opt, ...o.opt },
     log: Object.fromEntries(Object.entries(o.log || {}).filter(([k, v]) => isKey(k) && v > 0)),
-    image: /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(o.image) ? o.image : '',
+    image: pic(o.image),
+    back: pic(o.back), look: cleanLook(o.look || (pic(o.image) ? { hero: 'image' } : {})),
     focus: o.focus && num(o.focus.end) ? { end: num(o.focus.end), min: num(o.focus.min), left: num(o.focus.left) } : null,
     morningAt: /^\d\d:\d\d$/.test(o.morningAt) ? o.morningAt : '08:00', ver: str(o.ver), upAt: num(o.upAt), upV: /^[\d.]+$/.test(o.upV) ? o.upV : '',
     tasks: arr(o.tasks).filter(t => isKey(t.date)).map(t => ({ id: id(t.id), title: str(t.title), notes: str(t.notes), date: t.date,
@@ -30,7 +31,7 @@ const clean = o => {                            // accept only well-formed data 
 };
 let S = fresh();
 try { S = clean(JSON.parse((N ? N.load() : localStorage.getItem('duskwarden')) || 'null')); } catch { /* start fresh */ }
-let tab = 'home', day = today(), seen = today(), openList = null, query = '', sheet = null, undo = null, focusLen = 30, page = null, taskQuery = '';
+let tab = S.look.start, day = today(), seen = today(), openList = null, query = '', sheet = null, undo = null, focusLen = 30, page = null, taskQuery = '';
 const VERSION = N ? N.version() : '1.3.0';
 const repeats = t => t.monthly ? `Monthly, day ${fromKey(t.date).getDate()}` : repeatText(t.repeat);
 const nice = (k, o = { weekday: 'short', day: 'numeric', month: 'short' }) => k === today() ? 'Today' : k === shift(today(), 1) ? 'Tomorrow' : fromKey(k).toLocaleDateString([], o);
@@ -77,7 +78,7 @@ function levelUp(l, ranked) {
   buzz(200);
   if (!ranked) return setTimeout(() => toast(`Level ${l} reached`), 50);
   const r = rankOf(l);
-  $('#rankup').innerHTML = `<div class="pic">${heroArt(r)}</div><div class="in"><h1>${RANKS[r][0]}</h1><p>You reached level ${l} and a new rank. Vesper’s lantern burns brighter.</p><button class="btn go" data-act="rankok">Continue</button></div>`;
+  $('#rankup').innerHTML = `<div class="pic">${heroArt(r, S.look.scene, S.look.hero === 'hood' ? 'hood' : 'vesper')}</div><div class="in"><h1>${RANKS[r][0]}</h1><p>You reached level ${l} and a new rank. Vesper’s lantern burns brighter.</p><button class="btn go" data-act="rankok">Continue</button></div>`;
   $('#rankup').hidden = false;
 }
 function toggle(t, k) {
@@ -86,8 +87,26 @@ function toggle(t, k) {
   t.done[k] = true; gain(TASK_XP[t.pri], 1); buzz(30); return true;
 }
 
+// ---------- look ----------
+let looked = '';
+function applyLook() {
+  const l = S.look, now = JSON.stringify(l) + S.back.length + S.back.slice(-40); if (now === looked) return; looked = now;
+  const root = document.documentElement, col = colors(l), t = THEMES[l.theme], set = (k, v) => root.style.setProperty('--' + k, v);
+  for (const k in col) set(k, col[k]);
+  root.style.colorScheme = t.light ? 'light' : 'dark';
+  const [r, rl] = { round: [14, 18], soft: [8, 10], sharp: [2, 3] }[l.corner]; set('r', r + 'px'); set('rl', rl + 'px');
+  set('hf', { sharp: 'Chakra,Barlow,sans-serif', clean: 'Barlow,sans-serif', story: 'Georgia,"Noto Serif",serif' }[l.font]);
+  set('ck', l.check === 'diamond' ? 'rotate(45deg) scale(.82)' : 'none'); set('cr', { diamond: '6px', circle: '50%', square: Math.min(r, 7) + 'px' }[l.check]);
+  set('tick', 'rotate(45deg)'); set('row', l.gap === 'compact' ? '50px' : '62px');
+  for (const k of ['rows', 'gap', 'size', 'back', 'check']) document.body.dataset[k] = l[k];
+  document.body.classList.toggle('still', l.move === 'off');
+  const bg = $('#bg'), pic = l.back === 'image' && S.back; bg.className = l.back === 'image' && !pic ? 'plain' : l.back;
+  bg.innerHTML = pic ? `<img src="${S.back}" class="${l.soft === 'yes' ? 'soft' : ''}" alt=""><b style="opacity:${l.dim / 100}"></b>` : t.light && l.back === 'dusk' ? '' : backArt(l.back);
+  N?.paint(col.bg, !!t.light); tell('look', { bg: col.bg, nav: col.nav, ink: col.ink });
+}
 // ---------- views ----------
-const heroPic = () => S.image ? `<img src="${S.image}" alt="Your hero picture">` : heroArt(rankOf(levelOf(S.xp)));
+const heroPic = () => S.look.hero === 'image' && S.image ? `<img src="${S.image}" alt="Your picture">` : heroArt(rankOf(levelOf(S.xp)), S.look.scene, S.look.hero, S.look.hero !== 'none' && (S.look.head === 'short' || page === 'look'));
+const hero = cap => `<div id="hero" class="${S.look.head}">${S.look.head === 'off' ? '' : heroPic()}<div class="cap">${cap}</div></div>`;
 function levelBar() {
   const l = levelOf(S.xp), a = xpAt(l), b = xpAt(l + 1);
   return `<div class="lvl"><b>Level ${l}</b><div class="bar"><i style="width:${(S.xp - a) / (b - a) * 100}%"></i></div><span class="dim">${S.xp - a} / ${b - a} XP</span></div>`;
@@ -106,11 +125,11 @@ const V = {
     if (!days.includes(day)) day < days[0] ? days.unshift(day) : days.push(day);
     const head = day === now ? (list.length ? (left ? `${left} to go` : 'Day cleared') : 'A clear night') : fromKey(day).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
     const hi = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    return `<div id="hero" class="${S.image ? 'photo' : ''}">${heroPic()}<div class="cap"><div><p>${hi}${S.name ? ', ' + esc(S.name) : ''}</p><h1>${head}</h1></div><b style="color:var(--moon)">${RANKS[l][0]}</b></div></div>
+    return `${hero(`<div><p>${hi}${S.name ? ', ' + esc(S.name) : ''}</p><h1>${head}</h1></div><b style="color:var(--moon)">${RANKS[l][0]}</b>`)}
     <div class="upd">${updateCard()}</div>${next ? `<button class="next p${next.pri}" data-act="edit" data-id="${next.id}"><span>Next up</span><b dir="auto">${esc(next.title)}</b><span class="when">${clock(next.time)}</span></button>` : ''}${levelBar()}<div class="row" id="days">${days.map(k => `<button class="day ${S.tasks.some(t => occurs(t, k) && !isDone(t, k)) ? 'has' : ''}" data-act="day" data-k="${k}" aria-pressed="${k === day}">${k === now ? 'Today' : DAYS[fromKey(k).getDay()]}<b>${fromKey(k).getDate()}</b></button>`).join('')}
     <label class="day" style="position:relative">Pick<b>${'…'}</b><input type="date" id="jump" aria-label="Go to a date" style="position:absolute;inset:0;opacity:0;width:100%"></label></div>
     <form class="quick" id="quick"><input id="q" autocomplete="off" enterkeyhint="done" placeholder="Try “gym 6pm tomorrow”" aria-label="Quick add a task"><button aria-label="Add task, or open the full form">${ic('plus')}</button></form><div id="hint"></div>
-    ${late.length ? `<div class="sec"><h2 style="color:var(--ember)">Carried over</h2><button data-act="movelate">Move to today</button></div>${late.map(t => taskRow(t, t.date, true)).join('')}` : ''}
+    ${late.length ? `<div class="sec"><h2 style="color:var(--hott)">Carried over</h2><button data-act="movelate">Move to today</button></div>${late.map(t => taskRow(t, t.date, true)).join('')}` : ''}
     ${S.tasks.length ? `<div class="sec"><h2>${list.length ? nice(day, { weekday: 'long' }) : ''}</h2><button data-act="page" data-p="all">All tasks</button></div>` : ''}${list.map(t => taskRow(t, day)).join('')}
     ${!list.length && !late.length ? `<div class="empty"><h2>Nothing planned</h2><p>Type above, or start a daily habit:</p><div class="chips">${['Drink water 9:00', 'Workout 18:00', 'Study 20:00', 'Read 21:30'].map(x => `<button class="chip" data-act="habit" data-t="${x}">${x.replace(/ [\d:]+$/, '')}</button>`).join('')}</div></div>` : ''}`;
   },
@@ -133,20 +152,20 @@ const V = {
   focus() {
     const f = S.focus;
     return `<header class="top"><h1>Focus</h1></header><p class="dim">One task, one lantern. You earn 1 XP for every minute you finish.</p>
-    <div class="dial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="#1c303b" stroke-width="10"/><circle id="arc" cx="100" cy="100" r="90" fill="none" stroke="#6cf2cb" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div class="num"><span id="left">${focusLen}:00</span><small>${f ? (f.left ? 'Paused' : 'Keep going') : 'Ready'}</small></div></div>
+    <div class="dial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--up2)" stroke-width="10"/><circle id="arc" cx="100" cy="100" r="90" fill="none" style="stroke:var(--acc)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div class="num"><span id="left">${focusLen}:00</span><small>${f ? (f.left ? 'Paused' : 'Keep going') : 'Ready'}</small></div></div>
     ${f ? `<div class="acts"><button class="btn bad" data-act="stopfocus">Stop</button><button class="btn go" data-act="pausefocus">${f.left ? 'Resume' : 'Pause'}</button></div>` : `<div class="lens">${[5, 15, 30, 45, 60].map(m => `<button class="chip" data-act="len" data-m="${m}" aria-pressed="${m === focusLen}">${m} min</button>`).join('')}<button class="chip" data-act="customlen" aria-pressed="${![5, 15, 30, 45, 60].includes(focusLen)}">${[5, 15, 30, 45, 60].includes(focusLen) ? 'Other' : focusLen + ' min'}</button></div><button class="btn go full" data-act="startfocus">Start focus</button>`}
     <p class="dim" style="text-align:center;margin-top:18px">${S.focusMin} minutes focused so far</p>`;
   },
   me() {
     const l = levelOf(S.xp), r = rankOf(l), now = today(), wk = Array.from({ length: 7 }, (_, i) => shift(now, i - 6)), max = Math.max(1, ...wk.map(k => S.log[k] || 0));
     const total = Object.values(S.log).reduce((a, b) => a + b, 0), next = RANKS[r + 1];
-    return `<div id="hero" class="${S.image ? 'photo' : ''}">${heroPic()}<div class="cap"><div><p>${esc(S.name || 'Warden')}</p><h1>${RANKS[r][0]}</h1></div></div></div>${levelBar()}
+    return `${hero(`<div><p>${esc(S.name || 'Warden')}</p><h1>${RANKS[r][0]}</h1></div>`)}${levelBar()}
     <p class="dim">${next ? `Next rank: ${next[0]} at level ${next[1]}` : 'You hold the highest rank.'}</p>
     <div class="stats" style="margin-top:18px"><div><div class="num">${streakOf(S.log, now)}</div><span>day streak</span></div><div><div class="num">${total}</div><span>things done</span></div><div><div class="num">${S.focusMin}</div><span>focus minutes</span></div></div>
     <h2>Last 7 days</h2><div class="week">${wk.map(k => `<div>${S.log[k] || 0}<i style="height:${(S.log[k] || 0) / max * 80}px"></i>${DAYS[fromKey(k).getDay()]}</div>`).join('')}</div>
     <div class="sec"><h2>Ranks</h2></div>${RANKS.map(([n, at], i) => `<div class="rank ${i <= r ? 'got' : ''}"><i></i><span>${n}</span><small>${i === r ? 'You are here' : 'Level ' + at}</small></div>`).join('')}
     <p class="dim" style="margin-top:16px">How you earn XP: a normal task gives 10, important 20, urgent 35. A checklist item gives 3, and each focus minute gives 1.</p>
-    <button class="btn full" data-act="page" data-p="settings">Open settings</button>`;
+    <button class="btn go full" data-act="page" data-p="look">Change how it looks</button><button class="btn full" data-act="page" data-p="settings">Open settings</button>`;
   },
   settings() {
     const sw = (k, a, b) => `<button class="set" role="switch" aria-checked="${!!S.opt[k]}" data-act="opt" data-k="${k}"><span>${a}<small>${b}</small></span><i class="sw"></i></button>`;
@@ -157,10 +176,27 @@ const V = {
     ${sw('remind', 'Task reminders', 'Notify me when a timed task is due')}${sw('morning', 'Morning reminder', S.opt.morning ? `Every day at ${clock(S.morningAt)}` : 'One nudge a day to look at your tasks')}
     ${S.opt.morning ? go('morningat', 'Morning time', clock(S.morningAt)) : ''}<div class="lab" style="margin-top:14px">Try each alert</div><div class="seg">${[[1, 'Normal'], [2, 'Important'], [3, 'Urgent'], [4, 'Focus']].map(([p, l]) => `<button class="chip" data-act="test" data-p="${p}">${l}</button>`).join('')}</div>
     <p class="dim" style="margin:8px 0">Rings in 5 seconds. Lock your phone to see it as you would in real life.</p>${alertWarnings()}${N ? go('notifyset', 'Alert sounds', 'Change the sound for normal and important tasks') : ''}${N ? go('battery', 'Reminders arriving late?', 'Let Duskwarden run without battery limits') : ''}
-    <div class="sec"><h2>Personal</h2></div>${go('name', 'Your name', esc(S.name || 'Not set'))}${go('image', 'Hero picture', S.image ? 'Using your own picture' : 'Use any picture from your phone')}${S.image ? go('noimage', 'Bring Vesper back', 'Return to the original art') : ''}
+    <div class="sec"><h2>Personal</h2></div>${go('name', 'Your name', esc(S.name || 'Not set'))}<button class="set" data-act="page" data-p="look"><span>Look<small>Theme, colours, background, pictures and layout</small></span>${ic('send')}</button>
     ${sw('late', 'Carry over', 'Show unfinished tasks from past days')}${sw('buzz', 'Vibration', 'A short buzz when you finish something')}
     <div class="sec"><h2>Your data</h2></div>${go('export', 'Back up', N ? 'Save everything to a file' : 'Copy everything as text')}${go('import', 'Restore a backup', 'Replaces what is in the app now')}
     <p class="dim" style="margin-top:18px">Duskwarden ${VERSION}. Everything you write stays on this phone. The app goes online only to look for updates.</p>`;
+  },
+  look() {
+    const l = S.look, now = today(), box = (k, opts, cls = '') => `<div class="seg ${cls}">${opts.map(([v, n]) => `<button class="chip" data-act="look" data-k="${k}" data-v="${v}" aria-pressed="${l[k] === v}">${n}</button>`).join('')}</div>`;
+    const lab = t => `<div class="lab">${t}</div>`, sec = t => `<div class="sec"><h2>${t}</h2></div>`, acc = THEMES[l.theme].acc;
+    const sample = (title, pri, time, done) => taskRow({ ...newTask({ title, pri, time, date: now, repeat: [] }), id: 'sample', done: done ? { [now]: true } : {} }, now).replace(/data-act="\w+"/g, 'tabindex="-1"');
+    return `<div class="pv" aria-hidden="true">${hero(`<h1>Your look</h1>`)}${sample('Light the lanterns', 3, '23:59')}</div>
+    <div class="acts" style="margin-top:14px"><button class="btn" data-act="luck">Shuffle</button><button class="btn" data-act="lookreset">Reset</button><button class="btn go" data-act="back">Done</button></div>
+    ${sec('Theme')}<div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button data-act="look" data-k="theme" data-v="${k}" aria-pressed="${l.theme === k}"><i style="background:linear-gradient(${t.sky[0]},${t.sky[1]} 60%,${t.bg} 60%);--o:${t.orb[0]};--a:${t.acc};--h:${t.hot}"></i>${t.name}</button>`).join('')}</div>
+    ${lab('Accent colour')}<div class="dots"><button data-act="accent" data-v="" aria-pressed="${!l.acc}" style="background:${acc};color:${onTop(acc)}">Auto</button>${ACCENTS.map((a, i) => `<button data-act="accent" data-v="${a}" aria-pressed="${l.acc === a}" aria-label="Accent ${i + 1}" style="background:${a}"></button>`).join('')}<label aria-pressed="${!!l.acc && !ACCENTS.includes(l.acc)}"><input type="color" id="acc" aria-label="Pick any accent colour" value="${l.acc || acc}"></label></div>
+    ${sec('Top of the screen')}${lab('Size')}${box('head', [['tall', 'Tall'], ['short', 'Short'], ['off', 'Text only']])}
+    ${l.head === 'off' ? '' : `${lab('Who is there')}${box('hero', [['vesper', 'Vesper'], ['hood', 'Pointed hood'], ['none', 'Just the sky'], ['image', 'My picture']], 'two2')}${l.hero === 'image' && S.image ? '<button class="btn full" data-act="image">Choose another picture</button>' : ''}
+    ${l.hero === 'image' ? '' : `${lab('Sky')}<div class="scenes">${[['moon', 'Full moon'], ['eclipse', 'Eclipse'], ['crescent', 'Crescent'], ['aurora', 'Aurora']].map(([v, n]) => `<button data-act="look" data-k="scene" data-v="${v}" aria-pressed="${l.scene === v}">${heroArt(0, v, 'none')}${n}</button>`).join('')}</div>`}`}
+    ${sec('Background')}${box('back', [['plain', 'Plain'], ['dusk', 'Dusk'], ['stars', 'Stars'], ['embers', 'Embers'], ['image', 'My picture']], 'wrap')}
+    ${l.back === 'image' && S.back ? `${lab('Darken the picture')}<input type="range" id="dim" min="20" max="90" step="5" value="${l.dim}" aria-label="Darken the picture">${box('soft', [['no', 'Sharp'], ['yes', 'Blurred']])}<button class="btn full" data-act="backpic">Choose another picture</button>` : ''}
+    ${sec('Text')}${lab('Headings')}${box('font', [['sharp', 'Sharp'], ['clean', 'Clean'], ['story', 'Storybook']])}${lab('Text size')}${box('size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']])}
+    ${sec('Tasks')}${lab('Style')}${box('rows', [['lines', 'Lines'], ['cards', 'Cards']])}${lab('Spacing')}${box('gap', [['cozy', 'Roomy'], ['compact', 'Compact']])}${lab('Checkbox')}${box('check', [['diamond', 'Diamond'], ['circle', 'Circle'], ['square', 'Square']])}${lab('Corners')}${box('corner', [['round', 'Round'], ['soft', 'Soft'], ['sharp', 'Sharp']])}
+    ${sec('App')}${lab('Open on')}${box('start', [['home', 'Tasks'], ['list', 'Lists'], ['note', 'Notes'], ['focus', 'Focus']])}${lab('Movement')}${box('move', [['on', 'On'], ['off', 'Off, saves battery']])}`;
   },
   all() { return `<header class="top"><h1>All tasks</h1><button class="iconb" data-act="back" aria-label="Back to the day">${ic('x')}</button></header><input class="search" id="tsearch" type="search" placeholder="Search tasks" aria-label="Search tasks" value="${esc(taskQuery)}"><div id="alltasks">${allTasks()}</div>`;
   }
@@ -197,12 +233,12 @@ window.onUpdate = u => {
   if (u.state === 'ready' || u.state === 'none') { S.upAt = Date.now(); S.upV = u.v || ''; commit.last = JSON.stringify(S); save(); }
   document.querySelectorAll('.upd').forEach(e => { e.innerHTML = updateCard('full' in e.dataset); });
 };
-const NEWS = ['The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
+const NEWS = ['Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
 const HABITS = [['Drink water', '09:00'], ['Workout', '18:00'], ['Study', '20:00'], ['Read', '21:30'], ['Sleep on time', '23:00']];
 let picks = new Set();
 function welcome() {
   picks = new Set();
-  $('#rankup').innerHTML = `<div class="pic">${heroArt(1)}</div><form class="in" id="fwelcome"><h1>Welcome</h1><p class="dim">Plan your day, tick things off, and rise from Wanderer to Duskwarden.</p>
+  $('#rankup').innerHTML = `<div class="pic">${heroArt(1, S.look.scene)}</div><form class="in" id="fwelcome"><h1>Welcome</h1><p class="dim">Plan your day, tick things off, and rise from Wanderer to Duskwarden.</p>
   <label for="wname">What should Vesper call you?</label><input id="wname" class="search" autocomplete="off" dir="auto" placeholder="Your name (optional)">
   <div class="lab">Start with a daily habit?</div><div class="chips" style="margin:0">${HABITS.map(([t], i) => `<button type="button" class="chip" data-act="pick" data-i="${i}" aria-pressed="false">${t}</button>`).join('')}</div>
   <p class="dim">Android will ask to send notifications. Allow it so reminders can ring.</p><button class="btn go">Start</button></form>`;
@@ -215,6 +251,7 @@ function noteCards() {
 }
 let drawn = '';
 function draw() {
+  applyLook();
   const v = $('#view'), where = tab + openList + page, y = where === drawn ? v.scrollTop : 0, x = where === drawn ? $('#days')?.scrollLeft : 0;
   v.innerHTML = V[page || tab](); v.scrollTop = y; if ($('#days')) $('#days').scrollLeft = x || 0; drawn = where;
   $('#nav').innerHTML = [['home', 'Tasks'], ['list', 'Lists'], ['note', 'Notes'], ['focus', 'Focus'], ['me', 'Profile']].map(([k, n]) => `<button data-act="tab" data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${ic(k)}${n}</button>`).join('');
@@ -256,6 +293,7 @@ function askText(title, label, value, ok) {
 }
 const newTask = o => ({ id: uid(), notes: '', lead: 0, remind: true, monthly: false, done: {}, skip: [], ...o });
 function wantNotify(t) { if (t.time && t.remind) N?.askNotify(); }
+let picking = 'image';
 const byId = (a, id) => a.find(x => x.id === id);
 
 const A = {
@@ -318,7 +356,14 @@ const A = {
   },
   topitem() { const l = byId(S.lists, openList), i = byId(l.items, sheet.item); l.items = [i, ...l.items.filter(x => x !== i)]; hide(); commit(); },
   name() { askText('Your name', 'What should Vesper call you?', S.name, v => { S.name = v; commit(); }); },
-  image() { $('#pick-image').click(); }, noimage() { S.image = ''; commit('Vesper is back'); },
+  look(d) {
+    if (d.v === 'image' && !(d.k === 'back' ? S.back : S.image)) return A[d.k === 'back' ? 'backpic' : 'image'](); // switch once a picture is chosen
+    S.look[d.k] = d.v; commit();
+  },
+  accent(d) { S.look.acc = d.v; commit(); },
+  luck() { const any = a => a[Math.floor(Math.random() * a.length)]; for (const k of ['theme', 'scene', 'font', 'check', 'corner', 'rows']) S.look[k] = any(LOOK[k]); S.look.back = any(['dusk', 'stars', 'embers']); S.look.acc = Math.random() < .6 ? '' : any(ACCENTS); commit('How about this?'); },
+  lookreset() { S.look = cleanLook(); commit('Back to the default look'); },
+  image() { picking = 'image'; $('#pick-image').click(); }, backpic() { picking = 'back'; $('#pick-image').click(); },
   test(d) {
     const p = +d.p;
     if (p === 4) { if (S.focus) return toast('A focus timer is running'); if (!N) return timeUp(0); N.askNotify(); N.testFocus(); return toast('Ringing in 5 seconds'); }
@@ -358,6 +403,7 @@ document.addEventListener('submit', e => {
   } else if (id === 'fask') { const v = $('#ask').value.trim(), ok = sheet.ok; if (!v) return; hide(); ok(v); }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'dim' || e.target.id === 'acc') { S.look[e.target.id] = e.target.id === 'dim' ? +e.target.value : e.target.value; return applyLook(); }
   if (e.target.id === 'q') {
     const v = e.target.value, p = parseQuick(v, day);
     $('#hint').textContent = p.title && p.title !== v.trim() ? [fromKey(p.date).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }), p.time && clock(p.time), p.monthly ? 'Monthly' : repeatText(p.repeat), ['', '', 'Important', 'Urgent'][p.pri]].filter(Boolean).join(' · ') : '';
@@ -371,13 +417,14 @@ document.addEventListener('paste', e => {       // several pasted lines become s
 });
 document.addEventListener('change', async e => {
   const f = e.target.files?.[0];
-  if (e.target.id === 'jump' && e.target.value) { day = e.target.value; draw(); }
+  if (e.target.id === 'dim' || e.target.id === 'acc') commit();
+  else if (e.target.id === 'jump' && e.target.value) { day = e.target.value; draw(); }
   else if (e.target.id === 'pick-image' && f) {
     const url = URL.createObjectURL(f), im = new Image(); im.src = url;
     try {
-      await im.decode(); const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      await im.decode(); const k = Math.min(1, (picking === 'back' ? 1400 : 1000) / Math.max(im.width, im.height)), c = document.createElement('canvas');
       c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      S.image = c.toDataURL('image/jpeg', .82); commit('Hero picture changed');
+      S[picking] = c.toDataURL('image/jpeg', .82); S.look[picking === 'back' ? 'back' : 'hero'] = 'image'; commit('Picture changed');
     } catch { toast('That picture could not be opened'); }
     URL.revokeObjectURL(url); e.target.value = '';
   } else if (e.target.id === 'pick-backup' && f) {
