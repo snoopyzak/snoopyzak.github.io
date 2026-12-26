@@ -30,6 +30,8 @@ h1{font-size:clamp(42px,7vw,72px)}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .b{display:inline-block;padding:14px 24px;border-radius:14px;font-weight:600;text-decoration:none;background:#0f2a34;color:#eaf4f1}
 .b.go{background:var(--mint);color:#06211a}
+.b.star{background:var(--moon);color:#2a1d02;display:inline-flex;align-items:center;gap:9px}.b.star svg{width:20px;height:20px;fill:#e2693f}
+.ask{background:#13303b;border-radius:20px;padding:32px;display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between}.ask h2{margin-bottom:8px}.ask p{max-width:34em;color:#c9dadb}
 .fine{color:var(--dim);font-size:16px;margin-top:18px}
 .ph{display:block;width:270px;max-width:100%;height:auto;border-radius:32px;border:8px solid #05090c;box-shadow:0 0 0 2px #45626c,0 30px 60px #0008}
 section{padding:56px 0}
@@ -50,7 +52,7 @@ footer{border-top:1px solid #1d3039;padding:28px 0;color:var(--dim);font-size:16
 <div>
 <h1>Duskwarden</h1>
 <p class="lead">Tasks, notes, checklists and a focus timer in one dark fantasy Android app. Finish things, earn XP, climb seven ranks, and make it yours.</p>
-<p class="cta"><a class="b go" id="apk" href="https://github.com/snoopyzak/duskwarden/releases/latest">Download for Android</a><a class="b" href="try/">Try it in your browser</a></p>
+<p class="cta"><a class="b go" id="apk" href="https://github.com/snoopyzak/duskwarden/releases/latest">Download for Android</a><a class="b" href="try/">Try it in your browser</a><a class="b star" href="https://github.com/snoopyzak/duskwarden" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.3-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>Star on GitHub</a></p>
 <p class="fine">Free and open source. Android 8 or newer. No account, no ads, no tracking.</p>
 </div>
 <img class="ph" src="img/home.png" width="1080" height="2400" alt="The Tasks screen: a hooded lantern-bearer in front of the moon, with today's tasks below">
@@ -74,8 +76,9 @@ footer{border-top:1px solid #1d3039;padding:28px 0;color:var(--dim);font-size:16
 <p class="fine">You only do this once. When there is a new version, the app offers it and keeps your data.</p>
 <div class="qa"><h3>Why does Android show a warning?</h3><p>Android asks before installing any app from outside the Play Store. Duskwarden is not on the Play Store. The APK comes from the project's <a href="https://github.com/snoopyzak/duskwarden/releases">GitHub releases</a>, and all the <a href="https://github.com/snoopyzak/duskwarden">code is public</a>.</p>
 <h3>Is there an iPhone version?</h3><p>No, only Android. You can still <a href="try/">try it in your browser</a>.</p>
-<h3>Found a bug or want something added?</h3><p><a href="https://github.com/snoopyzak/duskwarden/issues">Open an issue on GitHub</a>. If you like the app, a star there helps other people find it.</p></div>
+<h3>Found a bug or want something added?</h3><p><a href="https://github.com/snoopyzak/duskwarden/issues">Open an issue on GitHub</a>.</p></div>
 </div></section>
+<section><div class="w"><div class="ask"><div><h2>Like it? Give it a star</h2><p>It takes one click with a GitHub account, and it helps other people find the app.</p></div><a class="b star" href="https://github.com/snoopyzak/duskwarden" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.3-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>Star on GitHub</a></div></div></section>
 </main>
 <footer><div class="w">Made by <a href="https://snoopyzak.github.io/">Snoopy</a>. MIT licensed.</div></footer>
 <script>
