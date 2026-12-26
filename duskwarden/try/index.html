@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try Duskwarden in your browser</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Chakra;font-weight:600;src:url(app/fonts/chakra-600.woff2)}
+@font-face{font-family:Barlow;font-weight:400;src:url(app/fonts/barlow-400.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(app/fonts/barlow-600.woff2)}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#1d4350;color:#eaf4f1;font:17px/1.5 Barlow,system-ui,sans-serif}
+#wrap{min-height:100%;display:grid;grid-template-columns:auto minmax(0,360px);gap:clamp(28px,6vw,88px);justify-content:center;align-items:center;padding:20px}
+h1{font:600 clamp(32px,5vw,46px)/1.05 Chakra,sans-serif;margin:0 0 12px}p{margin:0 0 16px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}:focus-visible{outline:2px solid #6cf2cb;outline-offset:2px}
+aside button{display:block;width:100%;min-height:50px;border-radius:14px;background:#0f2a34;font-weight:600;margin-top:10px;padding:0 16px;text-align:left}
+aside button.go{background:#6cf2cb;color:#06211a}aside small{display:block;font-size:15px;color:#bdd5d6;margin-top:18px}
+#phone{position:relative;height:min(860px,calc(100vh - 40px));aspect-ratio:9/19;background:#05090c;border-radius:46px;padding:11px;box-shadow:0 0 0 2px #45626c,0 30px 60px #0007}
+#phone::after{content:"";position:absolute;right:-5px;top:24%;width:4px;height:70px;border-radius:0 3px 3px 0;background:#45626c}
+#scr{height:100%;border-radius:36px;overflow:hidden;background:#0b1319;display:flex;flex-direction:column;position:relative}
+#stat{height:36px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:14px;font-weight:600}
+#stat::before{content:"";position:absolute;left:50%;margin-left:-7px;top:11px;width:14px;height:14px;border-radius:7px;background:#000}
+iframe{flex:1;border:0;width:100%;background:#0b1319}
+#sys{height:44px;flex:none;display:flex;justify-content:space-evenly;background:#0f1b22}#sys button{width:64px;height:44px;display:grid;place-items:center}
+svg{width:20px;height:20px;fill:none;stroke:#93aaaf;stroke-width:2;stroke-linejoin:round}
+#home{position:absolute;inset:36px 0 44px;background:linear-gradient(#0c1b26,#1d4350);display:grid;place-content:center;justify-items:center;gap:8px}
+#home button{width:78px;height:78px;border-radius:22px;overflow:hidden;padding:0}#home svg{width:78px;height:78px;stroke:none}
+#note{position:absolute;top:42px;left:10px;right:10px;background:#eaf4f1;color:#0d1a20;border-radius:20px;padding:14px 16px 6px;box-shadow:0 10px 30px #000a;z-index:3}
+#note.p2{background:#f2d9a8}#note.p3{background:#ff8259;inset:36px 0 44px;border-radius:0;display:grid;align-content:center;justify-items:center;gap:10px}#note.p3 b{font-size:28px;text-align:center}#note.p3 span,#note.p3 button,#note.p2 span,#note.p2 button{color:#2a0d02}#note[hidden]{display:none}
+#note span{font-size:14px;color:#47606a}#note b{display:block;overflow-wrap:anywhere}#note button{min-height:44px;margin-right:22px;color:#0a5c47;font-weight:600;padding:0}
+@media(max-width:760px){#wrap{grid-template-columns:minmax(0,1fr);justify-items:center}#phone{height:min(800px,calc(100vh - 32px));max-width:100%}aside{width:100%;max-width:400px;padding-bottom:24px}}
+@media(max-width:430px){#wrap{padding:8px}#phone{aspect-ratio:auto;width:100%;padding:6px;border-radius:32px}#scr{border-radius:27px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="phone"><div id="scr">
+<div id="stat"><span id="time"></span><span>100%</span></div>
+<iframe id="app" src="app/index.html" title="Duskwarden app" allow="clipboard-write"></iframe>
+<div id="home" hidden><button id="open" aria-label="Open Duskwarden"><svg viewBox="0 0 108 108"><path fill="#1d4350" d="M0 0h108v108H0z"/><circle cx="54" cy="50" r="29" fill="#dcebe0"/><path fill="#0b1319" d="M54 30c-16 0-17 16-16 25-9 7-13 24-15 53h62c-2-29-6-46-15-53 1-9 0-25-16-25z"/><path fill="#6cf2cb" d="M45 50q5-3 7 2-4 2-7-2zM63 50q-5-3-7 2 4 2 7-2z"/><path fill="#e2693f" d="M38 60q16 14 32 0l2 9q-18 14-36 0z"/></svg></button>Duskwarden</div>
+<div id="note" role="alert" hidden><span id="nkind">Duskwarden</span><b id="ntext"></b><button id="ndone">Done</button><button id="nsnooze">Snooze 10 min</button><button id="nclose">Dismiss</button></div>
+<div id="sys"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M17 4L6 12l11 8z"/></svg></button><button id="hm" aria-label="Home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button></div>
+</div></div>
+<aside><h1>Try Duskwarden</h1><p>This runs the same code as the Android app. Tap around, add tasks, finish them and watch the level bar move.</p>
+<button class="go" id="ring">Show a reminder now</button><button id="upd">Preview an app update</button><button id="blank">Start empty, like a new install</button><button id="sample">Load the sample day</button>
+<small>The tasks shown are samples. What you change stays in this browser and does not move to your phone. Reminders ring here only while this page is open; the installed app rings when closed.</small><p style="margin-top:18px"><a href="../" style="color:#6cf2cb">About the app and download</a></p></aside>
+</div>
+<script>{
+const $=i=>document.getElementById(i),f=$('app'),send=(dusk,d)=>f.contentWindow.postMessage({...d,dusk},'*');let cur=null;const queue=[];
+const clock=()=>{$('time').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};clock();setInterval(clock,5000);
+let ctx,loop;const tones=[[],[880,1318],[988,1319,1760,988,1319,1760],[1568,2093,1568,2093]];
+const play=p=>{try{ctx=ctx||new AudioContext();tones[p].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.12*p,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.4)})}catch{}};
+const sound=p=>{clearInterval(loop);play(p);if(p===3)loop=setInterval(()=>play(3),1000)};
+const ring=n=>{if(cur)return queue.push(n);cur=n;$('ntext').textContent=n.title;$('nkind').textContent='Duskwarden'+['','',' · Important',' · Urgent'][n.pri||1];$('note').className='p'+(n.pri||1);sound(n.pri||1);$('ndone').hidden=$('nsnooze').hidden=n.id==='focus'||n.id==='test';$('note').hidden=false};
+const shut=()=>{clearInterval(loop);$('note').hidden=true;cur=null;if(queue.length)ring(queue.shift())};
+const home=v=>{$('home').hidden=!v};
+addEventListener('message',e=>{if(e.source!==f.contentWindow)return;const m=e.data||{};if(m.dusk==='notify')ring(m);if(m.dusk==='home')home(true)});
+$('ndone').onclick=()=>{send('done',cur);shut()};$('nsnooze').onclick=()=>{send('snooze',cur);shut()};$('nclose').onclick=shut;
+$('ring').onclick=()=>ring({id:'test',title:'This is how a reminder looks'});
+$('back').onclick=()=>$('home').hidden&&send('back');$('hm').onclick=()=>home(true);$('open').onclick=()=>home(false);
+const drop=()=>{queue.length=0;shut()};
+$('upd').onclick=()=>{home(false);send('update')};
+$('blank').onclick=()=>{drop();home(false);send('reset',{sample:false})};$('sample').onclick=()=>{drop();home(false);send('reset',{sample:true})};
+}</script>
+</body>
+</html>

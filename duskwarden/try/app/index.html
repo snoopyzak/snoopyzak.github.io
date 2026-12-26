@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Duskwarden</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view"></main>
+<button id="fab" data-act="add" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav id="nav"></nav>
+<div id="veil" data-act="close" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" hidden></section>
+<div id="toast" role="status" hidden></div>
+<div id="rankup" hidden></div>
+<input type="file" id="pick-image" accept="image/*" hidden>
+<input type="file" id="pick-backup" accept=".json,application/json,text/plain" hidden>
+<script src="art.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

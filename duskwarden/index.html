@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duskwarden: a dark fantasy daily planner for Android</title>
+<meta name="description" content="A free, open source daily planner for Android. Finish tasks to earn XP and climb seven ranks. Reminders, checklists, notes and a focus timer. Works offline, no account, no ads, no tracking.">
+<link rel="canonical" href="https://snoopyzak.github.io/duskwarden/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://snoopyzak.github.io/duskwarden/">
+<meta property="og:title" content="Duskwarden: a dark fantasy daily planner for Android">
+<meta property="og:description" content="Finish tasks, earn XP, climb seven ranks. Free, open source, works offline.">
+<meta property="og:image" content="https://snoopyzak.github.io/duskwarden/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Chakra;font-weight:600;font-display:swap;src:url(try/app/fonts/chakra-600.woff2)}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(try/app/fonts/barlow-400.woff2)}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(try/app/fonts/barlow-600.woff2)}
+:root{color-scheme:dark;--mint:#6cf2cb;--ember:#ff8259;--moon:#f2d9a8;--dim:#a9c0c3}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1319;color:#eaf4f1;font:18px/1.6 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:Chakra,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.w{max-width:1080px;margin:auto;padding:0 24px}
+.hero{background:linear-gradient(#1d4350,#0b1319)}
+.hero .w{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;padding-top:64px;padding-bottom:64px}
+h1{font-size:clamp(42px,7vw,72px)}
+.lead{font-size:21px;margin:20px 0 28px;max-width:32em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.b{display:inline-block;padding:14px 24px;border-radius:14px;font-weight:600;text-decoration:none;background:#0f2a34;color:#eaf4f1}
+.b.go{background:var(--mint);color:#06211a}
+.fine{color:var(--dim);font-size:16px;margin-top:18px}
+.ph{display:block;width:270px;max-width:100%;height:auto;border-radius:32px;border:8px solid #05090c;box-shadow:0 0 0 2px #45626c,0 30px 60px #0008}
+section{padding:56px 0}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:28px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:32px 40px}
+h3{font-size:21px;margin-bottom:8px;color:var(--moon)}.g p{color:#c9dadb}
+.shots{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;padding-bottom:16px}
+figure{margin:0;width:270px;text-align:center}figcaption{color:var(--dim);font-size:16px;margin-top:14px}
+ol{padding-left:1.2em;margin:0;max-width:40em}li{margin-bottom:12px}
+code{background:#16262f;border-radius:6px;padding:2px 7px;font-size:.9em}
+.qa{max-width:44em}.qa h3{margin-top:26px;color:#eaf4f1}
+footer{border-top:1px solid #1d3039;padding:28px 0;color:var(--dim);font-size:16px}
+@media(max-width:760px){.hero .w{grid-template-columns:1fr;gap:40px;padding-top:44px}.hero .ph{margin:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w">
+<div>
+<h1>Duskwarden</h1>
+<p class="lead">A dark fantasy daily planner for Android. Finish your tasks, earn XP, and watch your lantern-bearer climb seven ranks.</p>
+<p class="cta"><a class="b go" id="apk" href="https://github.com/snoopyzak/duskwarden/releases/latest">Download for Android</a><a class="b" href="try/">Try it in your browser</a></p>
+<p class="fine">Free and open source. Android 8 or newer. No account, no ads, no tracking.</p>
+</div>
+<img class="ph" src="img/home.png" width="1080" height="2400" alt="The Tasks screen: a hooded lantern-bearer in front of the moon, with today's tasks below">
+</div></header>
+<main>
+<section><div class="w"><h2>What it does</h2><div class="g">
+<div><h3>Type it like you say it</h3><p>Write <code>gym 6pm tomorrow !!</code> and it sets the date, the time and the priority.</p></div>
+<div><h3>Reminders you will notice</h3><p>They ring with the app closed and survive a restart. Urgent ones open a full-screen alarm that rings until you answer.</p></div>
+<div><h3>Tasks that carry over</h3><p>Repeat them daily, on weekdays or monthly. Whatever you miss waits for you the next day.</p></div>
+<div><h3>Checklists and notes</h3><p>Reuse a list, fill one by pasting lines, or share text from any app to save it as a note.</p></div>
+<div><h3>Focus timer</h3><p>Run a focus session, keep your streak, and see your last seven days in a chart.</p></div>
+<div><h3>Yours, offline</h3><p>Everything stays on your phone, and you can back it up to a file. It only goes online to look for updates, which you can switch off.</p></div>
+</div></div></section>
+<section><div class="w shots">
+<figure><img class="ph" loading="lazy" src="img/list.png" width="1080" height="2400" alt="The Checklists screen"><figcaption>Reusable checklists</figcaption></figure>
+<figure><img class="ph" loading="lazy" src="img/me.png" width="1080" height="2400" alt="The Profile screen with level, streak, weekly chart and ranks"><figcaption>Level, streak and ranks</figcaption></figure>
+</div></section>
+<section id="install"><div class="w"><h2>Install it</h2>
+<ol><li>Open this page on your phone and tap <b>Download for Android</b>.</li><li>Open the file. If Android asks, allow installs from your browser.</li><li>Open Duskwarden and allow notifications, so reminders can ring.</li></ol>
+<p class="fine">You only do this once. When there is a new version, the app offers it and keeps your data.</p>
+<div class="qa"><h3>Why does Android show a warning?</h3><p>Android asks before installing any app from outside the Play Store. Duskwarden is not on the Play Store. The APK comes from the project's <a href="https://github.com/snoopyzak/duskwarden/releases">GitHub releases</a>, and all the <a href="https://github.com/snoopyzak/duskwarden">code is public</a>.</p>
+<h3>Is there an iPhone version?</h3><p>No, only Android. You can still <a href="try/">try it in your browser</a>.</p>
+<h3>Found a bug or want something added?</h3><p><a href="https://github.com/snoopyzak/duskwarden/issues">Open an issue on GitHub</a>. If you like the app, a star there helps other people find it.</p></div>
+</div></section>
+</main>
+<footer><div class="w">Made by <a href="https://snoopyzak.github.io/">Snoopy</a>. MIT licensed.</div></footer>
+<script>
+fetch('https://api.github.com/repos/snoopyzak/duskwarden/releases/latest').then(r=>r.ok?r.json():0).then(r=>{const a=r&&r.assets.find(x=>x.name.endsWith('.apk'));if(a)document.getElementById('apk').href=a.browser_download_url}).catch(()=>{});
+</script>
+</body>
+</html>
