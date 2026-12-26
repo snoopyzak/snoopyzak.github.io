@@ -47,15 +47,9 @@ svg{width:20px;height:20px;fill:none;stroke:#93aaaf;stroke-width:2;stroke-linejo
 <div id="note" role="alert" hidden><span id="nkind">Duskwarden</span><b id="ntext"></b><button id="ndone">Done</button><button id="nsnooze">Snooze 10 min</button><button id="nclose">Dismiss</button></div>
 <div id="sys"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M17 4L6 12l11 8z"/></svg></button><button id="hm" aria-label="Home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button></div>
 </div></div>
-<<<<<<< duskwarden/try/index.html
 <aside><h1>Try Duskwarden</h1><p>This runs the same code as the Android app. Tap around, add tasks, finish them and watch the level bar move.</p>
-<button class="go" id="ring">Show a reminder now</button><button id="upd">Preview an app update</button><button id="blank">Start empty, like a new install</button><button id="sample">Load the sample day</button>
-<small>The tasks shown are samples. What you change stays in this browser and does not move to your phone. Reminders ring here only while this page is open; the installed app rings when closed.</small><p style="margin-top:18px"><a href="../" style="color:#6cf2cb">About the app and download</a><br><a href="https://github.com/snoopyzak/duskwarden" target="_blank" rel="noopener" style="color:#f2d9a8">★ Star it on GitHub</a></p></aside>
-=======
-<aside><h1>Duskwarden simulator</h1><p>This runs the same code as the Android app. Tap around, add tasks, finish them and watch the level bar move.</p>
 <button class="go" id="ring">Show a reminder now</button><button id="fast">Run a 10-second focus timer</button><button id="upd">Preview an app update</button><button id="blank">Start empty, like a new install</button><button id="sample">Load the sample day</button>
-<small>The tasks shown are samples. What you change stays in this browser and does not move to your phone. Tap the top bar of the phone to open its notification panel. Alarms ring here only while this page is open; the installed app rings when closed.</small></aside>
->>>>>>> /home/snoopy/Desktop/duskwarden/web/index.html
+<small>The tasks shown are samples. What you change stays in this browser and does not move to your phone. Tap the top bar of the phone to open its notification panel. Alarms ring here only while this page is open; the installed app rings when closed.</small><p style="margin-top:18px"><a href="../" style="color:#6cf2cb">About the app and download</a><br><a href="https://github.com/snoopyzak/duskwarden" target="_blank" rel="noopener" style="color:#f2d9a8">★ Star it on GitHub</a></p></aside>
 </div>
 <script>{
 const $=i=>document.getElementById(i),f=$('app'),send=(dusk,d)=>f.contentWindow.postMessage({...d,dusk},'*');let cur=null;const queue=[];
