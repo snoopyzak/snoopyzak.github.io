@@ -32,7 +32,7 @@ const clean = o => {                            // accept only well-formed data 
 let S = fresh();
 try { S = clean(JSON.parse((N ? N.load() : localStorage.getItem('duskwarden')) || 'null')); } catch { /* start fresh */ }
 let tab = S.look.start, day = today(), seen = today(), openList = null, query = '', sheet = null, undo = null, focusLen = 30, page = null, taskQuery = '';
-const VERSION = N ? N.version() : '1.3.1';
+const VERSION = N ? N.version() : '1.3.2';
 const repeats = t => t.monthly ? `Monthly, day ${fromKey(t.date).getDate()}` : repeatText(t.repeat);
 const nice = (k, o = { weekday: 'short', day: 'numeric', month: 'short' }) => k === today() ? 'Today' : k === shift(today(), 1) ? 'Tomorrow' : fromKey(k).toLocaleDateString([], o);
 
@@ -233,7 +233,7 @@ window.onUpdate = u => {
   if (u.state === 'ready' || u.state === 'none') { S.upAt = Date.now(); S.upV = u.v || ''; commit.last = JSON.stringify(S); save(); }
   document.querySelectorAll('.upd').forEach(e => { e.innerHTML = updateCard('full' in e.dataset); });
 };
-const NEWS = ['A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
+const NEWS = ['The focus countdown stays on its own in the notification panel.', 'A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
 const HABITS = [['Drink water', '09:00'], ['Workout', '18:00'], ['Study', '20:00'], ['Read', '21:30'], ['Sleep on time', '23:00']];
 let picks = new Set();
 function welcome() {
@@ -507,7 +507,7 @@ window.addEventListener('message', e => {
   if (m.dusk === 'quick') { S.focus = { end: Date.now() + 1e4, min: 1 }; tab = 'focus'; page = null; hide(); syncFocus(); commit(); }
   if (m.dusk === 'snooze') snoozed.push({ id: m.id, k: m.k, title: m.title, at: Date.now() + 6e5 });
   if (m.dusk === 'reset') { S = fresh(); if (m.sample) demo(); day = today(); tab = 'home'; page = openList = null; hide(); A.rankok(); $('#timeup').hidden = true; syncFocus(); delete $('#rankup').dataset.keep; commit(); if (!m.sample) welcome(); }
-  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.3.1', notes: 'This is a preview of how an update will look.' }); }
+  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.3.2', notes: 'This is a preview of how an update will look.' }); }
 });
 if (framed && !S.tasks.length && !S.lists.length && !S.notes.length && !S.xp) demo();
 // While the keyboard is open, the bottom bar would only take space from what is being typed.
