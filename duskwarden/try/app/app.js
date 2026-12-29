@@ -32,7 +32,7 @@ const clean = o => {                            // accept only well-formed data 
 let S = fresh();
 try { S = clean(JSON.parse((N ? N.load() : localStorage.getItem('duskwarden')) || 'null')); } catch { /* start fresh */ }
 let tab = S.look.start, day = today(), seen = today(), openList = null, query = '', sheet = null, undo = null, focusLen = 30, page = null, taskQuery = '';
-const VERSION = N ? N.version() : '1.5.2';
+const VERSION = N ? N.version() : '1.5.3';
 const repeats = t => t.monthly ? `Monthly, day ${fromKey(t.date).getDate()}` : repeatText(t.repeat);
 const nice = (k, o = { weekday: 'short', day: 'numeric', month: 'short' }) => k === today() ? 'Today' : k === shift(today(), 1) ? 'Tomorrow' : fromKey(k).toLocaleDateString([], o);
 
@@ -252,7 +252,7 @@ window.onUpdate = u => {
   if (u.state === 'ready' || u.state === 'none') { S.upAt = Date.now(); S.upV = u.v || ''; commit.last = JSON.stringify(S); save(); }
   document.querySelectorAll('.upd').forEach(e => { e.innerHTML = updateCard('full' in e.dataset); });
 };
-const NEWS = ['The important focus alert always plays in full now. Android could cut it short before.', 'Choose how the focus timer alerts you, with the bell on the Focus page. It starts on Important: one loud alert, even on silent. Pick Urgent for the full-screen alarm that keeps ringing.', 'The focus timer now keeps running until it rings. It stays awake with the screen off, with the app closed and while your phone saves battery.', 'The Focus page tells you if a phone setting could stop the alarm, and opens that setting for you.', 'If a timer ended while your phone was off, the app tells you when, instead of ringing late.', 'A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
+const NEWS = ['Important alerts always play in full now, for tasks and for the focus timer. Android could cut them short before.', 'Choose how the focus timer alerts you, with the bell on the Focus page. It starts on Important: one loud alert, even on silent. Pick Urgent for the full-screen alarm that keeps ringing.', 'The focus timer now keeps running until it rings. It stays awake with the screen off, with the app closed and while your phone saves battery.', 'The Focus page tells you if a phone setting could stop the alarm, and opens that setting for you.', 'If a timer ended while your phone was off, the app tells you when, instead of ringing late.', 'A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
 const HABITS = [['Drink water', '09:00'], ['Workout', '18:00'], ['Study', '20:00'], ['Read', '21:30'], ['Sleep on time', '23:00']];
 let picks = new Set();
 function welcome() {
@@ -540,7 +540,7 @@ window.addEventListener('message', e => {
   if (m.dusk === 'quick') { S.focus = { end: Date.now() + 1e4, min: 1 }; tab = 'focus'; page = null; hide(); syncFocus(); commit(); }
   if (m.dusk === 'snooze') snoozed.push({ id: m.id, k: m.k, title: m.title, at: Date.now() + 6e5 });
   if (m.dusk === 'reset') { S = fresh(); if (m.sample) demo(); day = today(); tab = 'home'; page = openList = null; hide(); A.rankok(); $('#timeup').hidden = true; syncFocus(); delete $('#rankup').dataset.keep; commit(); if (!m.sample) welcome(); }
-  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.5.2', notes: 'This is a preview of how an update will look.' }); }
+  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.5.3', notes: 'This is a preview of how an update will look.' }); }
 });
 if (framed && !S.tasks.length && !S.lists.length && !S.notes.length && !S.xp) demo();
 // While the keyboard is open, the bottom bar would only take space from what is being typed.
