@@ -32,7 +32,7 @@ const clean = o => {                            // accept only well-formed data 
 let S = fresh();
 try { S = clean(JSON.parse((N ? N.load() : localStorage.getItem('duskwarden')) || 'null')); } catch { /* start fresh */ }
 let tab = S.look.start, day = today(), seen = today(), openList = null, query = '', sheet = null, undo = null, focusLen = 30, page = null, taskQuery = '';
-const VERSION = N ? N.version() : '1.5.0';
+const VERSION = N ? N.version() : '1.5.1';
 const repeats = t => t.monthly ? `Monthly, day ${fromKey(t.date).getDate()}` : repeatText(t.repeat);
 const nice = (k, o = { weekday: 'short', day: 'numeric', month: 'short' }) => k === today() ? 'Today' : k === shift(today(), 1) ? 'Tomorrow' : fromKey(k).toLocaleDateString([], o);
 
@@ -151,11 +151,10 @@ const V = {
   },
   focus() {
     const f = S.focus;
-    return `<header class="top"><h1>Focus</h1></header><p class="dim">One task, one lantern. You earn 1 XP for every minute you finish.</p>
+    return `<header class="top"><h1>Focus</h1><button class="iconb bell b${S.focusPri}" data-act="alertmenu" aria-haspopup="true" aria-expanded="${menu}" aria-label="Alert when the timer ends: ${FOCUS_ALERTS[S.focusPri][0]}">${ic('bell')}</button>${menu ? `<div class="menu" role="group" aria-label="Alert when the timer ends">${[1, 2, 3].map(p => `<button data-act="focuspri" data-p="${p}" aria-pressed="${p === S.focusPri}"><b>${FOCUS_ALERTS[p][0]}</b><small>${FOCUS_ALERTS[p][1]}</small></button>`).join('')}</div>` : ''}</header><p class="dim">One task, one lantern. You earn 1 XP for every minute you finish.</p>
     <div class="dial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--up2)" stroke-width="10"/><circle id="arc" cx="100" cy="100" r="90" fill="none" style="stroke:var(--acc)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div class="num"><span id="left">${focusLen}:00</span><small>${f ? (f.left ? 'Paused' : 'Keep going') : 'Ready'}</small></div></div>
     ${f ? `<div class="acts"><button class="btn bad" data-act="stopfocus">Stop</button><button class="btn go" data-act="pausefocus">${f.left ? 'Resume' : 'Pause'}</button></div>` : `<div class="lens">${[5, 15, 30, 45, 60].map(m => `<button class="chip" data-act="len" data-m="${m}" aria-pressed="${m === focusLen}">${m} min</button>`).join('')}<button class="chip" data-act="customlen" aria-pressed="${![5, 15, 30, 45, 60].includes(focusLen)}">${[5, 15, 30, 45, 60].includes(focusLen) ? 'Other' : focusLen + ' min'}</button></div><button class="btn go full" data-act="startfocus">Start focus</button>`}
-    <div class="lab" id="fpl">Alert when it ends</div><div class="seg" role="group" aria-labelledby="fpl">${[[1, 'Normal'], [2, 'Important'], [3, 'Urgent']].map(([p, l]) => `<button class="chip" data-act="focuspri" data-p="${p}" aria-pressed="${p === S.focusPri}">${l}</button>`).join('')}</div>
-    <p class="dim hint">${['', 'One soft chime. Quiet when your phone is on silent.', 'One loud alert, even when your phone is on silent.', 'A full-screen alarm that comes back until you dismiss it.'][S.focusPri]}</p>${focusReady()}
+    ${focusReady()}
     <p class="dim" style="text-align:center;margin-top:18px">${S.focusMin} minutes focused so far</p>`;
   },
   me() {
@@ -253,7 +252,7 @@ window.onUpdate = u => {
   if (u.state === 'ready' || u.state === 'none') { S.upAt = Date.now(); S.upV = u.v || ''; commit.last = JSON.stringify(S); save(); }
   document.querySelectorAll('.upd').forEach(e => { e.innerHTML = updateCard('full' in e.dataset); });
 };
-const NEWS = ['Choose how the focus timer alerts you, right on the Focus page. It starts on Important: one loud alert, even on silent. Pick Urgent for the full-screen alarm that keeps ringing.', 'The focus timer now keeps running until it rings. It stays awake with the screen off, with the app closed and while your phone saves battery.', 'The Focus page tells you if a phone setting could stop the alarm, and opens that setting for you.', 'If a timer ended while your phone was off, the app tells you when, instead of ringing late.', 'A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
+const NEWS = ['Choose how the focus timer alerts you, with the bell on the Focus page. It starts on Important: one loud alert, even on silent. Pick Urgent for the full-screen alarm that keeps ringing.', 'The focus timer now keeps running until it rings. It stays awake with the screen off, with the app closed and while your phone saves battery.', 'The Focus page tells you if a phone setting could stop the alarm, and opens that setting for you.', 'If a timer ended while your phone was off, the app tells you when, instead of ringing late.', 'A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
 const HABITS = [['Drink water', '09:00'], ['Workout', '18:00'], ['Study', '20:00'], ['Read', '21:30'], ['Sleep on time', '23:00']];
 let picks = new Set();
 function welcome() {
@@ -270,6 +269,9 @@ function noteCards() {
     || `<div class="empty"><h2>${q ? 'No match' : 'Nothing to remember yet'}</h2><p>${q ? 'Try another word.' : 'Codes, ideas, things people told you. Tap + to write one.'}</p></div>`;
 }
 let drawn = '';
+const FOCUS_ALERTS = { 1: ['Normal', 'Soft chime'], 2: ['Important', 'Loud, even on silent'], 3: ['Urgent', 'Rings until dismissed'] };
+let menu = false;                               // the small alert menu on the Focus page
+function closeMenu() { menu = false; $('.menu')?.remove(); $('.bell')?.setAttribute('aria-expanded', 'false'); }
 function draw() {
   applyLook();
   const v = $('#view'), where = tab + openList + page, y = where === drawn ? v.scrollTop : 0, x = where === drawn ? $('#days')?.scrollLeft : 0;
@@ -363,7 +365,8 @@ const A = {
   totask() { const title = $('#nt').value.trim() || $('#nx').value.trim().split('\n')[0], notes = $('#nx').value.trim(); hide(); day = today(); tab = 'home'; draw(); taskSheet(); $('#tt').value = title; $('#tn').value = notes === title ? '' : notes; },
   customlen() { askText('Focus length', 'Minutes, from 1 to 180', focusLen, v => { const m = Math.round(+v); if (m >= 1 && m <= 180) focusLen = m; else toast('Choose 1 to 180 minutes'); draw(); }); $('#ask').inputMode = 'numeric'; $('#ask').select(); },
   pausefocus() { const f = S.focus; if (f.left) { f.end = Date.now() + f.left; f.left = 0; } else f.left = Math.max(1, f.end - Date.now()); syncFocus(); commit(); },
-  focuspri(d) { S.focusPri = +d.p; N?.focusAlert(S.focusPri); commit(); },
+  alertmenu() { menu = !menu; draw(); },
+  focuspri(d) { S.focusPri = +d.p; menu = false; N?.focusAlert(S.focusPri); commit(); },
   len(d) { focusLen = +d.m; draw(); },
   startfocus() { S.focus = { end: Date.now() + focusLen * 6e4, min: focusLen }; N?.askNotify(); syncFocus();
     if (N?.canNotify() && !S.opt.asked && N.alertProblems().includes('battery')) { S.opt.asked = true; N.askBattery(); } // once, then the Focus page keeps offering it
@@ -399,7 +402,11 @@ const A = {
   },
   import() { $('#pick-backup').click(); }
 };
-document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) A[el.dataset.act]?.(el.dataset, el); });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (menu && !e.target.closest('.menu,.bell')) closeMenu(); // a tap anywhere else closes it and still does its own job
+  if (el) A[el.dataset.act]?.(el.dataset, el);
+});
 document.addEventListener('submit', e => {
   e.preventDefault(); const id = e.target.id;
   if (id === 'quick') {
@@ -508,6 +515,7 @@ setInterval(() => {
 function finish(id, k) { const t = byId(S.tasks, id); if (t && !isDone(t, k) && occurs(t, k)) toggle(t, k); }
 window.goBack = () => {                         // returns true when the app handled Back
   if (!$('#timeup').hidden) return timeDone(), true;
+  if (menu) return closeMenu(), true;
   if (!$('#rankup').hidden) return $('#rankup').dataset.keep ? false : (A.rankok(), true);
   if (sheet) return dismiss(), true;
   if (page) return A.back(), true;
@@ -532,7 +540,7 @@ window.addEventListener('message', e => {
   if (m.dusk === 'quick') { S.focus = { end: Date.now() + 1e4, min: 1 }; tab = 'focus'; page = null; hide(); syncFocus(); commit(); }
   if (m.dusk === 'snooze') snoozed.push({ id: m.id, k: m.k, title: m.title, at: Date.now() + 6e5 });
   if (m.dusk === 'reset') { S = fresh(); if (m.sample) demo(); day = today(); tab = 'home'; page = openList = null; hide(); A.rankok(); $('#timeup').hidden = true; syncFocus(); delete $('#rankup').dataset.keep; commit(); if (!m.sample) welcome(); }
-  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.5.0', notes: 'This is a preview of how an update will look.' }); }
+  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.5.1', notes: 'This is a preview of how an update will look.' }); }
 });
 if (framed && !S.tasks.length && !S.lists.length && !S.notes.length && !S.xp) demo();
 // While the keyboard is open, the bottom bar would only take space from what is being typed.

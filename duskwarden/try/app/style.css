@@ -90,7 +90,10 @@ header.top{padding:24px 0 14px;display:flex;justify-content:space-between;align-
 [aria-checked=true] .sw{background:var(--acc)}[aria-checked=true] .sw::before{transform:translateX(20px);background:var(--on)}
 .wisp{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-9px)}}
 #rankup{overflow-y:auto}#rankup form.in{text-align:left;padding-top:4px}#rankup form h1{text-align:center}#rankup form p{text-align:center}#rankup form label{font-weight:600}#rankup:has(form) .pic{height:32%;flex:none}#rankup .search{background:var(--up)}
-.hint{font-size:14px;margin:8px 0 0}
+.top{position:relative}.bell{margin-right:-10px}.bell.b2{color:var(--acc)}.bell.b3{color:var(--hot)}
+.menu{position:absolute;top:calc(100% - 10px);right:0;z-index:5;width:176px;padding:5px;border-radius:var(--r);background:var(--up2);box-shadow:0 6px 20px #0006;animation:menu .12s ease-out}@keyframes menu{from{opacity:0;transform:translateY(-6px)}}
+.menu button{display:block;width:100%;padding:5px 11px;min-height:44px;line-height:1.2;border-radius:calc(var(--r) - 5px);text-align:left}.menu b{display:block;font-weight:600;font-size:15px}.menu small{font-size:13px;color:var(--soft)}
+.menu [aria-pressed=true]{background:var(--acc);color:var(--on)}.menu [aria-pressed=true] small{color:inherit}
 .lens{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .up{border:2px solid var(--acc);margin:12px 0 4px}[data-full] .up{border-color:var(--up2)}.up p{margin-top:6px;color:var(--soft)}.warn{border:2px solid var(--hot)}
 .rank{display:flex;align-items:center;gap:14px;min-height:46px;color:var(--dim)}.rank i{width:16px;height:16px;border:2px solid var(--edge);transform:rotate(45deg);border-radius:4px;margin-left:4px}.rank span{flex:1}.rank.got{color:var(--ink)}.rank.got i{background:var(--acc);border-color:var(--acc)}
