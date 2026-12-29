@@ -11,13 +11,13 @@ const P = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
-const fresh = () => ({ v: 1, name: '', xp: 0, tasks: [], lists: [], notes: [], log: {}, focusMin: 0, image: '', opt: { buzz: true, remind: true, late: true, update: true, morning: false }, morningAt: '08:00', ver: '', upAt: 0, upV: '', focus: null, back: '', look: cleanLook() });
+const fresh = () => ({ v: 1, name: '', xp: 0, tasks: [], lists: [], notes: [], log: {}, focusMin: 0, focusPri: 2, image: '', opt: { buzz: true, remind: true, late: true, update: true, morning: false }, morningAt: '08:00', ver: '', upAt: 0, upV: '', focus: null, back: '', look: cleanLook() });
 const clean = o => {                            // accept only well-formed data (old saves, imported backups)
   const f = fresh(), arr = x => Array.isArray(x) ? x.filter(i => i && typeof i === 'object') : [];
   const str = x => typeof x === 'string' ? x : '', num = x => Number.isFinite(x) ? x : 0;
   const isKey = x => /^\d{4}-\d\d-\d\d$/.test(x), id = x => /^[\w-]{1,40}$/.test(x) ? x : uid(), pic = x => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(x) ? x : '';
   if (!o || typeof o !== 'object') return f;
-  return { ...f, name: str(o.name), xp: Math.max(0, num(o.xp)), focusMin: num(o.focusMin), opt: { ...f.opt, ...o.opt },
+  return { ...f, name: str(o.name), xp: Math.max(0, num(o.xp)), focusMin: num(o.focusMin), focusPri: [1, 2, 3].includes(o.focusPri) ? o.focusPri : 2, opt: { ...f.opt, ...o.opt },
     log: Object.fromEntries(Object.entries(o.log || {}).filter(([k, v]) => isKey(k) && v > 0)),
     image: pic(o.image),
     back: pic(o.back), look: cleanLook(o.look || (pic(o.image) ? { hero: 'image' } : {})),
@@ -32,7 +32,7 @@ const clean = o => {                            // accept only well-formed data 
 let S = fresh();
 try { S = clean(JSON.parse((N ? N.load() : localStorage.getItem('duskwarden')) || 'null')); } catch { /* start fresh */ }
 let tab = S.look.start, day = today(), seen = today(), openList = null, query = '', sheet = null, undo = null, focusLen = 30, page = null, taskQuery = '';
-const VERSION = N ? N.version() : '1.4.0';
+const VERSION = N ? N.version() : '1.5.0';
 const repeats = t => t.monthly ? `Monthly, day ${fromKey(t.date).getDate()}` : repeatText(t.repeat);
 const nice = (k, o = { weekday: 'short', day: 'numeric', month: 'short' }) => k === today() ? 'Today' : k === shift(today(), 1) ? 'Tomorrow' : fromKey(k).toLocaleDateString([], o);
 
@@ -153,7 +153,9 @@ const V = {
     const f = S.focus;
     return `<header class="top"><h1>Focus</h1></header><p class="dim">One task, one lantern. You earn 1 XP for every minute you finish.</p>
     <div class="dial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--up2)" stroke-width="10"/><circle id="arc" cx="100" cy="100" r="90" fill="none" style="stroke:var(--acc)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div class="num"><span id="left">${focusLen}:00</span><small>${f ? (f.left ? 'Paused' : 'Keep going') : 'Ready'}</small></div></div>
-    ${f ? `<div class="acts"><button class="btn bad" data-act="stopfocus">Stop</button><button class="btn go" data-act="pausefocus">${f.left ? 'Resume' : 'Pause'}</button></div>` : `<div class="lens">${[5, 15, 30, 45, 60].map(m => `<button class="chip" data-act="len" data-m="${m}" aria-pressed="${m === focusLen}">${m} min</button>`).join('')}<button class="chip" data-act="customlen" aria-pressed="${![5, 15, 30, 45, 60].includes(focusLen)}">${[5, 15, 30, 45, 60].includes(focusLen) ? 'Other' : focusLen + ' min'}</button></div><button class="btn go full" data-act="startfocus">Start focus</button>`}${focusReady()}
+    ${f ? `<div class="acts"><button class="btn bad" data-act="stopfocus">Stop</button><button class="btn go" data-act="pausefocus">${f.left ? 'Resume' : 'Pause'}</button></div>` : `<div class="lens">${[5, 15, 30, 45, 60].map(m => `<button class="chip" data-act="len" data-m="${m}" aria-pressed="${m === focusLen}">${m} min</button>`).join('')}<button class="chip" data-act="customlen" aria-pressed="${![5, 15, 30, 45, 60].includes(focusLen)}">${[5, 15, 30, 45, 60].includes(focusLen) ? 'Other' : focusLen + ' min'}</button></div><button class="btn go full" data-act="startfocus">Start focus</button>`}
+    <div class="lab" id="fpl">Alert when it ends</div><div class="seg" role="group" aria-labelledby="fpl">${[[1, 'Normal'], [2, 'Important'], [3, 'Urgent']].map(([p, l]) => `<button class="chip" data-act="focuspri" data-p="${p}" aria-pressed="${p === S.focusPri}">${l}</button>`).join('')}</div>
+    <p class="dim hint">${['', 'One soft chime. Quiet when your phone is on silent.', 'One loud alert, even when your phone is on silent.', 'A full-screen alarm that comes back until you dismiss it.'][S.focusPri]}</p>${focusReady()}
     <p class="dim" style="text-align:center;margin-top:18px">${S.focusMin} minutes focused so far</p>`;
   },
   me() {
@@ -210,7 +212,7 @@ function alarmProblems() {
   add(p.includes('exact'), 'Exact alarms are off', 'Without them your phone may ring late.', 'exactset', 'Allow exact alarms');
   add(p.includes('battery'), 'Your phone may stop the timer', 'It is allowed to put Duskwarden to sleep to save battery. Let it run, so alarms ring on time with the screen off.', 'battery', 'Let it run');
   add(p.includes('dnd'), 'Total silence is on', 'Do Not Disturb is blocking every alarm. Allow alarms, or switch it off.', 'soundset', 'Open sound settings');
-  add(p.includes('alarm'), 'Alarm volume is low', 'The focus timer and your important and urgent tasks use the alarm volume.', 'soundset', 'Open sound settings');
+  add(p.includes('alarm'), 'Alarm volume is low', 'Important and urgent alerts use the alarm volume.', 'soundset', 'Open sound settings');
   add(p.includes('screen'), 'Full-screen alarms are off', 'Allow them so an alarm can wake your screen.', 'screenset', 'Allow');
   const m = N.maker();
   add(AUTOSTART[m] && !S.opt.auto, 'One last phone setting', m === 'samsung' ? 'Samsung phones can put apps to sleep. Open Battery on the next screen and choose Unrestricted.' : 'This phone closes apps in the background. Switch on Autostart for Duskwarden, or set its battery use to No restrictions.', 'autostart', 'Open the setting', '<button class="btn full" data-act="autodone">I have done this</button>');
@@ -219,7 +221,7 @@ function alarmProblems() {
 function alertWarnings() {
   if (!N) return '';
   const p = N.alertProblems();
-  return (/silent|notify/.test(p) ? `<div class="card warn"><h2>Normal alerts are silent</h2><p>${p.includes('silent') ? 'Your phone is on silent or vibrate.' : 'Your notification volume is at zero.'} Important and urgent tasks still ring, and so does the focus timer.</p><button class="btn full" data-act="soundset">Open sound settings</button></div>` : '')
+  return (/silent|notify/.test(p) ? `<div class="card warn"><h2>Normal alerts are silent</h2><p>${p.includes('silent') ? 'Your phone is on silent or vibrate.' : 'Your notification volume is at zero.'} Important and urgent alerts still ring.</p><button class="btn full" data-act="soundset">Open sound settings</button></div>` : '')
     + alarmProblems().map(x => x.html).join('');
 }
 function focusReady() {
@@ -251,7 +253,7 @@ window.onUpdate = u => {
   if (u.state === 'ready' || u.state === 'none') { S.upAt = Date.now(); S.upV = u.v || ''; commit.last = JSON.stringify(S); save(); }
   document.querySelectorAll('.upd').forEach(e => { e.innerHTML = updateCard('full' in e.dataset); });
 };
-const NEWS = ['The focus timer now keeps running until it rings. It stays awake with the screen off, with the app closed and while your phone saves battery.', 'The Focus page tells you if a phone setting could stop the alarm, and opens that setting for you.', 'If a timer ended while your phone was off, the app tells you when, instead of ringing late.', 'A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
+const NEWS = ['Choose how the focus timer alerts you, right on the Focus page. It starts on Important: one loud alert, even on silent. Pick Urgent for the full-screen alarm that keeps ringing.', 'The focus timer now keeps running until it rings. It stays awake with the screen off, with the app closed and while your phone saves battery.', 'The Focus page tells you if a phone setting could stop the alarm, and opens that setting for you.', 'If a timer ended while your phone was off, the app tells you when, instead of ringing late.', 'A new app icon: the watcher in the moonlight.', 'Make it yours: Profile, Change how it looks. Pick from 8 themes, any accent colour, skies, backgrounds, your own pictures, text size and more.', 'The focus timer now counts down in your notification panel and on the lock screen, even with the app closed.', 'When it ends, a louder full-screen alarm rings.', 'It rings again every 30 seconds until you press Dismiss, so you will not miss it.', 'Try it in Profile, Settings, Reminders.'];
 const HABITS = [['Drink water', '09:00'], ['Workout', '18:00'], ['Study', '20:00'], ['Read', '21:30'], ['Sleep on time', '23:00']];
 let picks = new Set();
 function welcome() {
@@ -361,6 +363,7 @@ const A = {
   totask() { const title = $('#nt').value.trim() || $('#nx').value.trim().split('\n')[0], notes = $('#nx').value.trim(); hide(); day = today(); tab = 'home'; draw(); taskSheet(); $('#tt').value = title; $('#tn').value = notes === title ? '' : notes; },
   customlen() { askText('Focus length', 'Minutes, from 1 to 180', focusLen, v => { const m = Math.round(+v); if (m >= 1 && m <= 180) focusLen = m; else toast('Choose 1 to 180 minutes'); draw(); }); $('#ask').inputMode = 'numeric'; $('#ask').select(); },
   pausefocus() { const f = S.focus; if (f.left) { f.end = Date.now() + f.left; f.left = 0; } else f.left = Math.max(1, f.end - Date.now()); syncFocus(); commit(); },
+  focuspri(d) { S.focusPri = +d.p; N?.focusAlert(S.focusPri); commit(); },
   len(d) { focusLen = +d.m; draw(); },
   startfocus() { S.focus = { end: Date.now() + focusLen * 6e4, min: focusLen }; N?.askNotify(); syncFocus();
     if (N?.canNotify() && !S.opt.asked && N.alertProblems().includes('battery')) { S.opt.asked = true; N.askBattery(); } // once, then the Focus page keeps offering it
@@ -386,7 +389,7 @@ const A = {
   image() { picking = 'image'; $('#pick-image').click(); }, backpic() { picking = 'back'; $('#pick-image').click(); },
   test(d) {
     const p = +d.p;
-    if (p === 4) { if (S.focus) return toast('A focus timer is running'); if (!N) return timeUp(0); N.askNotify(); N.testFocus(); return toast('Ringing in 5 seconds'); }
+    if (p === 4) { if (S.focus) return toast('A focus timer is running'); if (!N) return timeUp(0); N.askNotify(); N.focusAlert(S.focusPri); N.testFocus(); return toast('Ringing in 5 seconds'); }
     if (N) { N.askNotify(); N.test(p); toast('Ringing in 5 seconds'); } else ring('test', today(), 'Test alert', p); },
   soundset() { N.openSoundSettings(); }, screenset() { N.openFullScreenSettings(); },
   export() {
@@ -458,6 +461,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') window.goBac
 // Tells the phone (or the simulator) what to count down in the notification panel.
 function syncFocus() {
   const f = S.focus;
+  N?.focusAlert(S.focusPri);
   if (N) f?.left ? N.pauseFocus(f.left) : N.focus(f ? f.end : 0); else tell('focus', { end: f?.end || 0, left: f?.left || 0 });
 }
 // The finished timer stays on screen until it is dismissed here, on the alarm screen or in the notification.
@@ -465,8 +469,8 @@ let heard = false, hushed = 0;
 function timeUp(min, late) {
   if (!$('#timeup').hidden) return;
   heard = false; if (!late) buzz(600); if (sheet) dismiss();
-  $('#timeup').innerHTML = `<div class="orb">${ic('bell')}</div><h1>Time is up</h1><p>${min ? `You focused for ${min} minute${min === 1 ? '' : 's'}. +${min} XP` : 'Your focus timer has finished.'}</p><p class="dim">${late ? `It ended at ${late}.` : 'It rings again every 30 seconds until you dismiss it.'}</p><button class="btn" data-act="timeok">Dismiss</button>`;
-  $('#timeup').hidden = false; tell('notify', { id: 'focus', k: '', title: 'Focus complete', pri: 3 });
+  $('#timeup').innerHTML = `<div class="orb">${ic('bell')}</div><h1>Time is up</h1><p>${min ? `You focused for ${min} minute${min === 1 ? '' : 's'}. +${min} XP` : 'Your focus timer has finished.'}</p><p class="dim">${late ? `It ended at ${late}.` : S.focusPri === 3 ? 'It rings again every 30 seconds until you dismiss it.' : ''}</p><button class="btn" data-act="timeok">Dismiss</button>`;
+  $('#timeup').hidden = false; tell('notify', { id: 'focus', k: '', title: 'Focus complete', pri: S.focusPri });
 }
 function timeDone() { hushed = Date.now(); $('#timeup').hidden = true; if (N) N.dismissFocus(); else tell('hush', {}); }
 function checkRinging() {                       // follows an alarm that was answered outside the page
@@ -528,7 +532,7 @@ window.addEventListener('message', e => {
   if (m.dusk === 'quick') { S.focus = { end: Date.now() + 1e4, min: 1 }; tab = 'focus'; page = null; hide(); syncFocus(); commit(); }
   if (m.dusk === 'snooze') snoozed.push({ id: m.id, k: m.k, title: m.title, at: Date.now() + 6e5 });
   if (m.dusk === 'reset') { S = fresh(); if (m.sample) demo(); day = today(); tab = 'home'; page = openList = null; hide(); A.rankok(); $('#timeup').hidden = true; syncFocus(); delete $('#rankup').dataset.keep; commit(); if (!m.sample) welcome(); }
-  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.4.0', notes: 'This is a preview of how an update will look.' }); }
+  if (m.dusk === 'update') { hide(); tab = 'home'; page = null; draw(); $('#view').scrollTop = 0; window.onUpdate({ state: 'ready', v: '1.5.0', notes: 'This is a preview of how an update will look.' }); }
 });
 if (framed && !S.tasks.length && !S.lists.length && !S.notes.length && !S.xp) demo();
 // While the keyboard is open, the bottom bar would only take space from what is being typed.
@@ -536,6 +540,7 @@ let tall = 0, wide = 0;
 addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; tall = 0; } tall = Math.max(tall, innerHeight); document.body.classList.toggle('kb', innerHeight < tall * .75); });
 const isNew = !S.ver && !S.tasks.length && !S.lists.length && !S.notes.length && !S.xp, updated = !isNew && S.ver !== VERSION;
 if (!isNew) S.ver = VERSION;
+N?.focusAlert(S.focusPri);
 followClock();
 if (S.focus && (S.focus.left || S.focus.end > Date.now())) syncFocus(); // an update or a swipe may have removed the countdown
 commit(); if (isNew) welcome(); window.appResume();

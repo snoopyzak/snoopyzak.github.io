@@ -61,7 +61,7 @@ const quiet=()=>{clearInterval(loop);clearTimeout(round)};
 // Like the phone: 30 seconds of alarm, 30 of quiet, until it is dismissed.
 const focusAlarm=n=>{quiet();play(4);loop=setInterval(()=>play(4),900);$('ntext').textContent='Focus complete';round=setTimeout(()=>{quiet();$('ntext').textContent='Focus complete. Rings again in 30 seconds';round=setTimeout(()=>n<15&&focusAlarm(n+1),3e4)},3e4)};
 const sound=p=>{clearInterval(loop);play(p);if(p===3)loop=setInterval(()=>play(3),1000)};
-const ring=n=>{if(cur&&n.id==='focus'){queue.unshift(cur);cur=null}if(cur)return queue.push(n);cur=n;$('ntext').textContent=n.title;$('nkind').textContent='Duskwarden'+['','',' · Important',' · Urgent'][n.pri||1];$('note').className='p'+(n.pri||1);n.id==='focus'?focusAlarm(1):sound(n.pri||1);if(n.id==='focus')$('nkind').textContent='Duskwarden · Focus timer';$('shade').hidden=true;$('ndone').hidden=$('nsnooze').hidden=n.id==='focus'||n.id==='test';$('note').hidden=false};
+const ring=n=>{if(cur&&n.id==='focus'){queue.unshift(cur);cur=null}if(cur)return queue.push(n);cur=n;$('ntext').textContent=n.title;$('nkind').textContent='Duskwarden'+['','',' · Important',' · Urgent'][n.pri||1];$('note').className='p'+(n.pri||1);n.id==='focus'&&n.pri===3?focusAlarm(1):sound(n.pri||1);if(n.id==='focus')$('nkind').textContent='Duskwarden · Focus timer';$('shade').hidden=true;$('ndone').hidden=$('nsnooze').hidden=n.id==='focus'||n.id==='test';$('note').hidden=false};
 const shut=()=>{quiet();if(cur?.id==='focus')send('dismissed');$('note').hidden=true;cur=null;if(queue.length)ring(queue.shift())};
 const home=v=>{$('home').hidden=!v;$('shade').hidden=true};
 let foc={end:0,left:0};
